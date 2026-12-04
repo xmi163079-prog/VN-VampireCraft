@@ -1,21 +1,22 @@
-# Bedrock NPC prototype
+# Bedrock NPC prototype — 0.6.0-dev
 
-This first NPC milestone uses **existing vanilla entities as temporary stand-ins** so the pack can test faction membership and world integration without copying Minecraft assets.
+The Bedrock pack now contains two original custom entity identifiers and block-style humanoid geometry files.
 
-## Commands (in chat)
-- `!vnvc human` — spawns a vanilla villager tagged as a Human-faction prototype.
-- `!vnvc vampire` — spawns a wandering trader tagged as a Vampire-faction envoy prototype.
-- `!vnvc status` — displays faction scores, territories, world calendar and war-history count.
-- `!vnvc help` — displays the commands.
+## Custom NPCs
+- `vnvc:human_guard` — Human-faction guard prototype.
+- `vnvc:vampire_scout` — Vampire-faction scout prototype.
 
-The NPC appears a short distance in front of the player. The commands are intercepted by the behavior-pack script.
+Both entities have basic health, walking navigation, player-looking and random wandering behavior. They are peaceful prototypes at this stage. Faction combat, jobs, schedules, settlement logic, leaders and June War participation are not implemented.
 
-## Current limitations
-- The Human prototype is visually a vanilla villager.
-- The Vampire prototype is visually a vanilla wandering trader; it is **not yet a custom vampire model** and does not have vampire powers.
-- No custom combat AI, work schedules, trading rules, relationships, guards, kings or generals are implemented yet.
-- The prototype entities are not automatically spawned into old worlds. Players create them with the commands.
-- Test in a copy of the world and keep a backup. Compatibility with the exact Minecraft version must be verified in-game.
+## Spawn commands
+In a Bedrock world with both packs enabled, use:
+- `/summon vnvc:human_guard`
+- `/summon vnvc:vampire_scout`
 
-## Next NPC milestone
-Create original block-style entity geometry and textures, then add separate entity definitions and behavior for Human worker/guard and Vampire scout/warrior roles. Keep all vanilla entities intact.
+The in-pack chat commands `!vnvc human` and `!vnvc vampire` now request these custom entity IDs.
+
+## Visual status
+The geometry and entity definitions are original VN VampireCraft files. The client definitions currently point to a temporary vanilla villager texture; original faction clothing and pixel textures are still pending. This is not the finished visual design.
+
+## Validation status
+All newly added JSON files were parsed successfully as valid JSON, and the chat-spawn script was read back from GitHub with both custom IDs present. Minecraft runtime loading and in-world behavior have **not** been tested. Treat the summon commands as test steps, not a guarantee that the entities already load in-game. Back up a world before testing add-ons.
