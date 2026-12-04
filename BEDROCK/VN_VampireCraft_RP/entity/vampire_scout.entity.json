@@ -1,0 +1,13 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vnvc:vampire_scout",
+      "materials": { "default": "entity" },
+      "textures": { "default": "textures/entity/villager/villager" },
+      "geometry": { "default": "geometry.vnvc.vampire_scout" },
+      "render_controllers": ["controller.render.default"],
+      "spawn_egg": { "base_color": "#30243f", "overlay_color": "#9b5bd1" }
+    }
+  }
+}
