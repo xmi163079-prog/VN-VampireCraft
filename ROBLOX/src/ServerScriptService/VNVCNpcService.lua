@@ -46,20 +46,22 @@ local function buildNpc(definition, spawnPosition)
     model.PrimaryPart = root
     model.Parent = activeFolder
 
-    local function weld(part, offset)
-        local weldConstraint = Instance.new("WeldConstraint")
-        weldConstraint.Part0 = root
-        weldConstraint.Part1 = part
-        weldConstraint.Parent = root
-        part.CFrame = root.CFrame * offset
+    local function motor(name, part0, part1, c0, c1)
+        local joint = Instance.new("Motor6D")
+        joint.Name = name
+        joint.Part0 = part0
+        joint.Part1 = part1
+        joint.C0 = c0
+        joint.C1 = c1
+        joint.Parent = part0
     end
 
-    weld(torso, CFrame.new(0, 0, 0))
-    weld(head, CFrame.new(0, 1.5, 0))
-    weld(leftArm, CFrame.new(-1.5, 0, 0))
-    weld(rightArm, CFrame.new(1.5, 0, 0))
-    weld(leftLeg, CFrame.new(-0.5, -2, 0))
-    weld(rightLeg, CFrame.new(0.5, -2, 0))
+    motor("RootJoint", root, torso, CFrame.new(), CFrame.new())
+    motor("Neck", torso, head, CFrame.new(0, 1, 0), CFrame.new(0, -0.5, 0))
+    motor("Left Shoulder", torso, leftArm, CFrame.new(-1, 0.5, 0), CFrame.new(0, 0.5, 0))
+    motor("Right Shoulder", torso, rightArm, CFrame.new(1, 0.5, 0), CFrame.new(0, 0.5, 0))
+    motor("Left Hip", torso, leftLeg, CFrame.new(-0.5, -1, 0), CFrame.new(0, 1, 0))
+    motor("Right Hip", torso, rightLeg, CFrame.new(0.5, -1, 0), CFrame.new(0, 1, 0))
 
     model:SetAttribute("VNVCFaction", definition.faction)
     model:SetAttribute("VNVCNPCType", definition.id)
