@@ -1,4 +1,4 @@
-name: Validate VN VampireCraft
+name: Validate and package VN VampireCraft
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
+  validate-and-package:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -19,11 +19,29 @@ jobs:
           node-version: 22
       - name: Test shared core
         working-directory: CORE
+        run: npm test
+      - name: Check JavaScript syntax
         run: |
-          npm install --package-lock-only --ignore-scripts
-          npm test
-      - name: Check Bedrock script syntax
-        run: node --check BEDROCK/VN_VampireCraft_BP/scripts/main.js
+          node --check BEDROCK/VN_VampireCraft_BP/scripts/main.js
+          node --check tools/generate-textures.mjs
       - name: Validate JSON files
         run: |
           node --input-type=module -e "import fs from 'node:fs'; import path from 'node:path'; const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]); const files=walk('.').filter(f=>f.endsWith('.json')); for(const f of files) JSON.parse(fs.readFileSync(f,'utf8')); console.log('Validated '+files.length+' JSON files');"
+      - name: Generate original NPC textures
+        run: node tools/generate-textures.mjs
+      - name: Package Bedrock packs
+        run: |
+          mkdir -p dist
+          cd BEDROCK/VN_VampireCraft_BP
+          zip -qr ../../dist/VN_VampireCraft_BP.mcpack .
+          cd ../VN_VampireCraft_RP
+          zip -qr ../../dist/VN_VampireCraft_RP.mcpack .
+          cd ../../dist
+          zip -q VN_VampireCraft.mcaddon VN_VampireCraft_BP.mcpack VN_VampireCraft_RP.mcpack
+      - name: Upload installable test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: VN-VampireCraft-Bedrock-dev
+          path: dist/VN_VampireCraft.mcaddon
+          if-no-files-found: error
+          retention-days: 14
