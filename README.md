@@ -30,6 +30,12 @@ Minecraft add-on/mod project for **Bedrock and Java**, designed to extend rather
 - Spawn them with the Java command `/summon vn_vampirecraft:human_guard` (replace the ID with any of the other five).
 - The Java side is still an early playable foundation, not a complete faction simulation; jobs, dialogue, persistent faction data, automatic settlement spawning, and the in-world June War remain unimplemented.
 
+## Roblox Edition prototype
+- A separate Roblox source project is available in `ROBLOX/`; it does not replace the Minecraft Bedrock/Java implementations.
+- The first Roblox prototype includes two simulated factions, a persistent world-state DataStore adapter, six original block-style NPC definitions, and basic NPC roaming.
+- June War currently resolves as an abstract yearly simulation, not a live battle.
+- Roblox Studio testing and publishing have not yet been performed. See [ROBLOX/README.md](ROBLOX/README.md) for setup.
+
 ## Build and validation
 GitHub Actions tests the shared core, builds the Fabric adapter, validates Bedrock scripts and JSON, generates original NPC textures, and packages the Bedrock `.mcaddon`. Successful runs publish separate Bedrock and Java artifacts.
 
