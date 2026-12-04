@@ -139,22 +139,39 @@ function advanceMonth() {
   dirty = true;
 }
 
-function spawnFactionNpc(player, faction) {
+const NPC_ROLES = {
+  human: {
+    guard: { typeId: "vnvc:human_guard", label: "Lính Canh Con Người" },
+    farmer: { typeId: "vnvc:human_farmer", label: "Nông Dân Con Người" },
+    merchant: { typeId: "vnvc:human_merchant", label: "Thương Nhân Con Người" }
+  },
+  vampire: {
+    scout: { typeId: "vnvc:vampire_scout", label: "Trinh Sát Ma Cà Rồng" },
+    warrior: { typeId: "vnvc:vampire_warrior", label: "Chiến Binh Ma Cà Rồng" },
+    noble: { typeId: "vnvc:vampire_noble", label: "Quý Tộc Ma Cà Rồng" }
+  }
+};
+
+function spawnFactionNpc(player, faction, role = null) {
+  const roles = NPC_ROLES[faction];
+  const selectedRole = role || (faction === "human" ? "guard" : "scout");
+  const definition = roles?.[selectedRole];
+  if (!definition) {
+    player.sendMessage("§cVai trò NPC không hợp lệ. Dùng !vnvc help.");
+    return;
+  }
   const direction = player.getViewDirection();
   const location = {
     x: player.location.x + direction.x * 2,
     y: player.location.y,
     z: player.location.z + direction.z * 2
   };
-  const isHuman = faction === "human";
-  const typeId = isHuman ? "vnvc:human_guard" : "vnvc:vampire_scout";
-  const entity = player.dimension.spawnEntity(typeId, location);
-  entity.addTag(isHuman ? "vnvc_human" : "vnvc_vampire");
+  const entity = player.dimension.spawnEntity(definition.typeId, location);
+  entity.addTag(faction === "human" ? "vnvc_human" : "vnvc_vampire");
   entity.addTag("vnvc_npc");
-  entity.nameTag = isHuman ? "§aLính Canh Con Người" : "§5Trinh Sát Ma Cà Rồng";
-  player.sendMessage(isHuman
-    ? "§aĐã tạo Lính Canh Con Người."
-    : "§5Đã tạo Trinh Sát Ma Cà Rồng.");
+  entity.addTag("vnvc_role_" + selectedRole);
+  entity.nameTag = faction === "human" ? "§a" + definition.label : "§5" + definition.label;
+  player.sendMessage("§aĐã tạo: " + definition.label + ".");
 }
 
 function showStatus(player) {
@@ -182,8 +199,8 @@ function showHistory(player) {
 
 function showHelp(player) {
   player.sendMessage("§6=== VN VampireCraft ===");
-  player.sendMessage("§e!vnvc human §7- tạo lính canh Con Người");
-  player.sendMessage("§e!vnvc vampire §7- tạo trinh sát Ma Cà Rồng");
+  player.sendMessage("§e!vnvc human [guard|farmer|merchant] §7- tạo NPC Con Người");
+  player.sendMessage("§e!vnvc vampire [scout|warrior|noble] §7- tạo NPC Ma Cà Rồng");
   player.sendMessage("§e!vnvc status §7- xem dân số, tài nguyên, tinh thần và lãnh thổ");
   player.sendMessage("§e!vnvc history §7- xem 5 Đại Chiến gần nhất");
   player.sendMessage("§e!vnvc help §7- xem trợ giúp");
@@ -194,8 +211,8 @@ function handleCommand(player, rawMessage) {
   if (parts[0] !== "!vnvc") return false;
   try {
     switch (parts[1] || "help") {
-      case "human": spawnFactionNpc(player, "human"); break;
-      case "vampire": spawnFactionNpc(player, "vampire"); break;
+      case "human": spawnFactionNpc(player, "human", parts[2] || "guard"); break;
+      case "vampire": spawnFactionNpc(player, "vampire", parts[2] || "scout"); break;
       case "status": showStatus(player); break;
       case "history": showHistory(player); break;
       default: showHelp(player); break;
