@@ -90,17 +90,16 @@ function spawnFactionNpc(player, faction) {
     z: player.location.z + direction.z * 2
   };
   const dimension = player.dimension;
-  // These are temporary vanilla-entity stand-ins, not final custom vampire/human models.
   const isHuman = faction === "human";
-  const typeId = isHuman ? "minecraft:villager_v2" : "minecraft:wandering_trader";
+  const typeId = isHuman ? "vnvc:human_guard" : "vnvc:vampire_scout";
   const entity = dimension.spawnEntity(typeId, location);
   entity.addTag(isHuman ? "vnvc_human" : "vnvc_vampire");
   entity.addTag("vnvc_npc_prototype");
-  entity.nameTag = isHuman ? "§aDân cư Con Người" : "§5Sứ giả Ma Cà Rồng";
+  entity.nameTag = isHuman ? "§aLính Canh Con Người" : "§5Trinh Sát Ma Cà Rồng";
   player.sendMessage(
     isHuman
-      ? "§aĐã tạo NPC Con Người thử nghiệm. Mô hình hiện dùng dân làng vanilla."
-      : "§5Đã tạo NPC phe Ma Cà Rồng thử nghiệm. Mô hình hiện dùng thương nhân lang thang vanilla."
+      ? "§aĐã tạo nguyên mẫu Lính Canh Con Người."
+      : "§5Đã tạo nguyên mẫu Trinh Sát Ma Cà Rồng."
   );
 }
 
