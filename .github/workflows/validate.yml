@@ -1,0 +1,29 @@
+name: Validate VN VampireCraft
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test shared core
+        working-directory: CORE
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm test
+      - name: Check Bedrock script syntax
+        run: node --check BEDROCK/VN_VampireCraft_BP/scripts/main.js
+      - name: Validate JSON files
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; import path from 'node:path'; const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]); const files=walk('.').filter(f=>f.endsWith('.json')); for(const f of files) JSON.parse(fs.readFileSync(f,'utf8')); console.log('Validated '+files.length+' JSON files');"
