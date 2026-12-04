@@ -3,11 +3,22 @@
   "minecraft:client_entity": {
     "description": {
       "identifier": "vnvc:vampire_scout",
-      "materials": { "default": "entity" },
-      "textures": { "default": "textures/entity/villager/villager" },
-      "geometry": { "default": "geometry.vnvc.vampire_scout" },
-      "render_controllers": ["controller.render.default"],
-      "spawn_egg": { "base_color": "#30243f", "overlay_color": "#9b5bd1" }
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/vampire_scout"
+      },
+      "geometry": {
+        "default": "geometry.vnvc.vampire_scout"
+      },
+      "render_controllers": [
+        "controller.render.vnvc_humanoid"
+      ],
+      "spawn_egg": {
+        "base_color": "#30243f",
+        "overlay_color": "#9b5bd1"
+      }
     }
   }
 }
