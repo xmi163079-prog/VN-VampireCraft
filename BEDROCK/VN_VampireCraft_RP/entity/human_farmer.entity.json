@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vnvc:human_farmer",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/human_guard"
+      },
+      "geometry": {
+        "default": "geometry.vnvc.human_guard"
+      },
+      "render_controllers": [
+        "controller.render.vnvc_humanoid"
+      ],
+      "spawn_egg": {
+        "base_color": "#557a3e",
+        "overlay_color": "#c6a76a"
+      }
+    }
+  }
+}
