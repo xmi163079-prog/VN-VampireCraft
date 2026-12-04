@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vnvc:vampire_noble",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/vampire_scout"
+      },
+      "geometry": {
+        "default": "geometry.vnvc.vampire_scout"
+      },
+      "render_controllers": [
+        "controller.render.vnvc_humanoid"
+      ],
+      "spawn_egg": {
+        "base_color": "#211b35",
+        "overlay_color": "#d0b2df"
+      }
+    }
+  }
+}
