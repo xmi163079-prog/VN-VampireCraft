@@ -1,7 +1,13 @@
 {
   "name": "vn-vampirecraft-core",
-  "version": "0.5.1",
+  "version": "0.7.0-dev",
   "private": true,
   "type": "module",
-  "description": "Shared world and faction rules for VN VampireCraft"
+  "description": "Shared world-state and faction simulation rules for VN VampireCraft",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }
