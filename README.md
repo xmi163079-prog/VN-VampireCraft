@@ -1,4 +1,4 @@
-# VN VampireCraft 0.8.0-dev
+# VN VampireCraft 0.9.0-dev
 
 Minecraft add-on/mod project for **Bedrock and Java**, designed to extend rather than replace vanilla Minecraft.
 
@@ -24,9 +24,11 @@ Minecraft add-on/mod project for **Bedrock and Java**, designed to extend rather
 - `!vnvc help` — show commands.
 
 ## Java Edition prototype
-- Initial Fabric adapter scaffold targets Minecraft Java Edition 26.3.
-- Fabric metadata, Gradle build configuration and mod entrypoint are added under `JAVA/`.
-- This is not yet a complete playable Java mod; custom entities and in-world gameplay integration remain future work.
+- Fabric adapter targets Minecraft Java Edition 26.3.
+- Six original entity IDs are registered: `vn_vampirecraft:human_guard`, `human_farmer`, `human_merchant`, `vampire_scout`, `vampire_warrior`, and `vampire_noble`.
+- The six NPC types share an original block-shaped model, faction textures, and peaceful wandering/look-around AI.
+- Spawn them with the Java command `/summon vn_vampirecraft:human_guard` (replace the ID with any of the other five).
+- The Java side is still an early playable foundation, not a complete faction simulation; jobs, dialogue, persistent faction data, automatic settlement spawning, and the in-world June War remain unimplemented.
 
 ## Build and validation
 GitHub Actions tests the shared core, builds the Fabric adapter, validates Bedrock scripts and JSON, generates original NPC textures, and packages the Bedrock `.mcaddon`. Successful runs publish separate Bedrock and Java artifacts.
