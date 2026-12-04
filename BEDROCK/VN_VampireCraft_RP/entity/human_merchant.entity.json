@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vnvc:human_merchant",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/human_guard"
+      },
+      "geometry": {
+        "default": "geometry.vnvc.human_guard"
+      },
+      "render_controllers": [
+        "controller.render.vnvc_humanoid"
+      ],
+      "spawn_egg": {
+        "base_color": "#92733c",
+        "overlay_color": "#e3c27c"
+      }
+    }
+  }
+}
