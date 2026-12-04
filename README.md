@@ -1,46 +1,23 @@
-# VN VampireCraft 0.9.0-dev
+# VN VampireCraft — Minecraft + Roblox
 
-Minecraft add-on/mod project for **Bedrock and Java**, designed to extend rather than replace vanilla Minecraft.
+VN VampireCraft is a cross-platform vampire-fantasy project with separate implementations for Minecraft and Roblox. It extends Minecraft through supported mod/add-on interfaces and keeps the Roblox experience as an independent Luau project.
 
-## Current Bedrock prototype
-- Persistent world calendar: 12 months, 30 days per month.
-- Human and Vampire factions with population, food, morale, power and territories.
-- Monthly faction simulation and abstract annual June War.
-- The winner may receive one territory; the losing faction retains its capital and continues.
-- Latest 20 war records are retained.
-- Six NPC role IDs: `vnvc:human_guard`, `vnvc:human_farmer`, `vnvc:human_merchant`, `vnvc:vampire_scout`, `vnvc:vampire_warrior`, `vnvc:vampire_noble`.
-- Human and Vampire NPCs use original faction pixel textures and shared block-style geometry.
-- NPCs currently wander and look around; role-specific work schedules, trading, combat AI and dialogue are not implemented.
+## Minecraft Bedrock prototype
+- Persistent calendar, two factions, monthly growth and annual abstract June War.
+- Six original NPC roles with separate Human and Vampire entity definitions.
+- Chat commands: `!vnvc human [guard|farmer|merchant]`, `!vnvc vampire [scout|warrior|noble]`, `!vnvc camp human`, `!vnvc camp vampire`, `!vnvc status`, `!vnvc history`.
+- The new `camp` commands build a small faction outpost in front of the player and spawn the three matching faction NPC roles. This is a compact starter structure, not a full village generator.
 
-## Bedrock commands
-- `!vnvc human` or `!vnvc human guard` — Human guard.
-- `!vnvc human farmer` — Human farmer.
-- `!vnvc human merchant` — Human merchant.
-- `!vnvc vampire` or `!vnvc vampire scout` — Vampire scout.
-- `!vnvc vampire warrior` — Vampire warrior.
-- `!vnvc vampire noble` — Vampire noble.
-- `!vnvc status` — show calendar and faction statistics.
-- `!vnvc history` — show recent June War records.
-- `!vnvc help` — show commands.
+## Minecraft Java prototype
+- Fabric adapter with six original block-style NPC entities and basic wandering/look-around AI.
+- Spawn with `/summon vn_vampirecraft:human_guard` or another registered NPC ID.
+- Java faction persistence, settlements, role-specific jobs and live June War battles are not implemented yet.
 
-## Java Edition prototype
-- Fabric adapter targets Minecraft Java Edition 26.3.
-- Six original entity IDs are registered: `vn_vampirecraft:human_guard`, `human_farmer`, `human_merchant`, `vampire_scout`, `vampire_warrior`, and `vampire_noble`.
-- The six NPC types share an original block-shaped model, faction textures, and peaceful wandering/look-around AI.
-- Spawn them with the Java command `/summon vn_vampirecraft:human_guard` (replace the ID with any of the other five).
-- The Java side is still an early playable foundation, not a complete faction simulation; jobs, dialogue, persistent faction data, automatic settlement spawning, and the in-world June War remain unimplemented.
+## Roblox prototype
+- Separate source in `ROBLOX/`, built with Luau and original Roblox Parts.
+- Generates a Human settlement, a Vampire settlement and a neutral central plaza, with three buildings per faction.
+- Spawns three faction NPCs at each settlement with basic pathfinding roaming.
+- Includes a shared faction/calendar simulation and DataStore adapter. June War remains an abstract result, not a live battlefield.
 
-## Roblox Edition prototype
-- A separate Roblox source project is available in `ROBLOX/`; it does not replace the Minecraft Bedrock/Java implementations.
-- The first Roblox prototype includes two simulated factions, a persistent world-state DataStore adapter, six original block-style NPC definitions, and basic NPC roaming.
-- June War currently resolves as an abstract yearly simulation, not a live battle.
-- Roblox Studio testing and publishing have not yet been performed. See [ROBLOX/README.md](ROBLOX/README.md) for setup.
-
-## Build and validation
-GitHub Actions tests the shared core, builds the Fabric adapter, validates Bedrock scripts and JSON, generates original NPC textures, and packages the Bedrock `.mcaddon`. Successful runs publish separate Bedrock and Java artifacts.
-
-## Not yet complete
-NPC jobs, schedules, dialogue, settlement construction, territory placement on the actual map, in-world June War, vampire powers and transformation are not complete. The June War is currently a simulation result, not a live battle. Import and test only in a copied Minecraft world before normal use.
-
-## Compatibility
-Bedrock and Java have separate modding systems. This repository uses official extension interfaces and original assets; it does not contain proprietary Minecraft source code or assets.
+## Validation and limitations
+GitHub Actions validates the Minecraft shared core, Fabric build, Bedrock scripts/JSON and packaged artifacts. Roblox source still requires Studio validation. No Minecraft proprietary source code or assets are included. Roblox Studio is a desktop application; Android can be used to edit repository files, but not to run Studio.
