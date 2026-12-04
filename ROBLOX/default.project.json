@@ -8,12 +8,7 @@
       }
     },
     "ServerScriptService": {
-      "VNVCNpcService": {
-        "$path": "src/ServerScriptService/VNVCNpcService.lua"
-      },
-      "VNVCServer": {
-        "$path": "src/ServerScriptService/VNVCServer.server.lua"
-      }
+      "$path": "src/ServerScriptService"
     }
   }
 }
