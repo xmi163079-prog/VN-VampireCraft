@@ -1,0 +1,19 @@
+{
+  "name": "VN-VampireCraft-Roblox",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "VNVCShared": {
+        "$path": "src/ReplicatedStorage/VNVCShared"
+      }
+    },
+    "ServerScriptService": {
+      "VNVCNpcService": {
+        "$path": "src/ServerScriptService/VNVCNpcService.lua"
+      },
+      "VNVCServer": {
+        "$path": "src/ServerScriptService/VNVCServer.server.lua"
+      }
+    }
+  }
+}
