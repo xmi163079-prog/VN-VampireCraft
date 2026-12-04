@@ -1,4 +1,4 @@
-# VN VampireCraft 0.7.2-dev
+# VN VampireCraft 0.8.0-dev
 
 Minecraft add-on/mod project for **Bedrock and Java**, designed to extend rather than replace vanilla Minecraft.
 
@@ -23,11 +23,16 @@ Minecraft add-on/mod project for **Bedrock and Java**, designed to extend rather
 - `!vnvc history` — show recent June War records.
 - `!vnvc help` — show commands.
 
+## Java Edition prototype
+- Initial Fabric adapter scaffold targets Minecraft Java Edition 26.3.
+- Fabric metadata, Gradle build configuration and mod entrypoint are added under `JAVA/`.
+- This is not yet a complete playable Java mod; custom entities and in-world gameplay integration remain future work.
+
 ## Build and validation
-GitHub Actions runs shared-core tests, JavaScript syntax checks, JSON parsing, generates original pixel textures, and packages a development `.mcaddon`. Open Actions, choose the latest successful run, and download `VN-VampireCraft-Bedrock-dev`.
+GitHub Actions tests the shared core, builds the Fabric adapter, validates Bedrock scripts and JSON, generates original NPC textures, and packages the Bedrock `.mcaddon`. Successful runs publish separate Bedrock and Java artifacts.
 
 ## Not yet complete
-This remains a development prototype. NPC jobs, schedules, dialogue, settlement construction, territory placement on the actual map, in-world June War, vampire powers and transformation, and Java NeoForge integration are not complete. The June War is currently a simulation result, not a live battle. Import and test only in a copied Minecraft world before normal use.
+NPC jobs, schedules, dialogue, settlement construction, territory placement on the actual map, in-world June War, vampire powers and transformation are not complete. The June War is currently a simulation result, not a live battle. Import and test only in a copied Minecraft world before normal use.
 
 ## Compatibility
 Bedrock and Java have separate modding systems. This repository uses official extension interfaces and original assets; it does not contain proprietary Minecraft source code or assets.
