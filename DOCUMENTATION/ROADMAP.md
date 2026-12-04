@@ -1,23 +1,44 @@
-# Roadmap
+# Roadmap — VN VampireCraft
 
-## 0.5.0-dev — scaffold
-- Shared world-state model and abstract June War.
-- Bedrock Behavior Pack prototype with persistent dynamic properties.
-- Minimal Resource Pack placeholder.
-- Java domain model only.
+## 0.7.0-dev — shared simulation foundation
+- [x] Shared world-state schema v2.
+- [x] Legacy schema normalization/migration.
+- [x] Calendar model: 12 months, 30 days per month.
+- [x] Monthly faction population, food, morale and power simulation.
+- [x] June War result, surrender record and non-elimination rule.
+- [x] Node test suite for shared core.
+- [x] GitHub Actions workflow for core tests and syntax/JSON checks.
+- [ ] Run the workflow and resolve any failures.
+- [ ] Verify behavior in a copied Bedrock test world.
 
-## 0.6.x
-- Verify Bedrock Script API compatibility against a pinned Minecraft release.
-- Add robust save/load validation and migration.
-- Add faction settlement and NPC prototypes using supported entity APIs.
+## 0.8.0-dev — Bedrock NPC gameplay
+- [ ] Validate custom entity JSON against the exact Minecraft Bedrock release.
+- [ ] Replace temporary vanilla texture references with original faction textures.
+- [ ] Add worker, trader, farmer, guard and scout variants.
+- [ ] Add safe NPC interaction and dialogue.
+- [ ] Add settlement roles and non-combat daily schedules.
+- [ ] Persist NPC role and faction metadata across reloads.
 
-## 0.7.x
-- Add blocky vanilla-style Human/Vampire NPC variants, schedules, work and patrol behavior.
-- Add faction diplomacy, territory ownership and persistent war history.
+## 0.9.0-dev — world simulation
+- [ ] Territory ownership data and settlement records.
+- [ ] Faction diplomacy and surrender conditions.
+- [ ] In-world event notifications for annual June War.
+- [ ] Performance limits and configurable simulation speed.
+- [ ] Migration and backup tests on existing worlds.
 
-## 0.8.x
-- Add items, vampire abilities and transformation progression.
-- Build and test a version-pinned NeoForge Java adapter.
+## 1.0.0 — release candidate
+- [ ] Complete Bedrock add-on packaging (.mcaddon).
+- [ ] Full import, save/reload, existing-world and new-world test matrix.
+- [ ] Original textures, icons, documentation and changelog.
+- [ ] No release until all critical tests pass.
 
-## Release gate
-No public release until both editions pass import, save/reload, existing-world backup, and vanilla-compatibility tests.
+## Java Edition track
+- [ ] Pin a supported Minecraft + NeoForge version.
+- [ ] Create Gradle project and mod metadata.
+- [ ] Implement Java adapter for shared faction/calendar rules.
+- [ ] Add Java entities and client render assets.
+- [ ] Build and test distributable JAR.
+- [ ] Keep Java and Bedrock adapters separate; do not claim cross-edition binary compatibility.
+
+## Release policy
+This repository extends Minecraft through documented modding interfaces. It does not include proprietary Minecraft source code or assets. No feature is considered complete until its relevant automated and in-game tests pass.
