@@ -1,0 +1,27 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "VN VampireCraft - Behavior",
+    "description": "Human and Vampire faction world simulation prototype",
+    "uuid": "a885a0b0-9475-4ef2-a061-43c1dc0b479a",
+    "version": [0, 5, 0],
+    "min_engine_version": [1, 21, 20]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "d01cb26d-7c3c-4014-b549-768ae86a6c6d",
+      "version": [0, 5, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "b3cb7a02-3efc-4d66-9a98-6827132dab77",
+      "version": [0, 5, 0]
+    }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "1.13.0" }
+  ]
+}
