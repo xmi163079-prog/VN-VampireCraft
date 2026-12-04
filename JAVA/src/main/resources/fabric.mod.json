@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "VN VampireCraft",
   "description": "An original Minecraft Java Edition mod adapter for the VN VampireCraft project.",
-  "authors": ["VN VampireCraft Team"],
+  "authors": [
+    "VN VampireCraft Team"
+  ],
   "contact": {
     "sources": "https://github.com/xmi163079-prog/VN-VampireCraft"
   },
@@ -13,6 +15,9 @@
   "entrypoints": {
     "main": [
       "vn.vampirecraft.fabric.VNVampireCraft"
+    ],
+    "client": [
+      "vn.vampirecraft.fabric.client.VNVCClient"
     ]
   },
   "depends": {
