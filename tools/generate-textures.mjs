@@ -119,3 +119,10 @@ for (const faction of ["human","vampire"]) {
   fs.writeFileSync(file,texture(faction));
   console.log("Generated "+file);
 }
+
+// Reuse the original faction textures in the Java Edition resource namespace.
+const javaRoot = path.resolve("JAVA/src/main/resources/assets/vn_vampirecraft/textures/entity");
+fs.mkdirSync(javaRoot, { recursive: true });
+fs.copyFileSync(path.join(root, "human_guard.png"), path.join(javaRoot, "human.png"));
+fs.copyFileSync(path.join(root, "vampire_scout.png"), path.join(javaRoot, "vampire.png"));
+console.log("Copied original faction textures into Java resources.");
