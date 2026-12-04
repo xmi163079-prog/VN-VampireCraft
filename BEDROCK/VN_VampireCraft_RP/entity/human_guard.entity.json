@@ -1,0 +1,13 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vnvc:human_guard",
+      "materials": { "default": "entity" },
+      "textures": { "default": "textures/entity/villager/villager" },
+      "geometry": { "default": "geometry.vnvc.human_guard" },
+      "render_controllers": ["controller.render.default"],
+      "spawn_egg": { "base_color": "#6f8f55", "overlay_color": "#c9b88a" }
+    }
+  }
+}
