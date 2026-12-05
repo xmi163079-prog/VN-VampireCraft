@@ -5,6 +5,8 @@ VN VampireCraft is a cross-platform vampire-fantasy project with separate implem
 ## Minecraft Bedrock prototype
 - Persistent calendar, two factions, monthly growth and annual abstract June War.
 - Six original NPC roles with separate Human and Vampire entity definitions.
+- Tap/interact with NPCs: farmers give 1 bread; merchants exchange 5 emeralds for 1 bread; guards, scouts and warriors provide dialogue; nobles record a peaceful diplomacy score.
+- Bedrock NPC interaction prompts support touch controls and use a short interaction cooldown.
 - Chat commands: `!vnvc human [guard|farmer|merchant]`, `!vnvc vampire [scout|warrior|noble]`, `!vnvc camp human`, `!vnvc camp vampire`, `!vnvc status`, `!vnvc history`.
 - The new `camp` commands build a small faction outpost in front of the player and spawn the three matching faction NPC roles. This is a compact starter structure, not a full village generator.
 
