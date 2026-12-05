@@ -26,7 +26,7 @@ button{color:white;background:#26382bdc;border:2px solid #879b7c;border-radius:5
 </head>
 <body>
 <canvas id="view"></canvas><div id="look"></div>
-<div id="hud"><div class="panel">🦇 VN VampireCraft 3D <span id="day">Ngày 1</span></div><div class="panel">❤️ <span id="hp">5</span>　🍞 <span id="food">3</span>　🪵 <span id="wood">0</span></div></div>
+<div id="hud"><div class="panel">🦇 VN VampireCraft 3D <span id="day">Ngày 1</span></div><div class="panel">❤️ <span id="hp">5</span>　🍞 <span id="food">3</span>　🪵 <span id="wood">0</span>　🦇 <span id="infection">0</span>%</div></div>
 <div id="hint" class="panel">WASD/nút trái: di chuyển · Kéo vùng phải: xoay camera · Chạm khối rồi phá/đặt</div><div id="cross">+</div><div id="toast" class="panel"></div>
 <div id="controls"><div id="pad"><button data-m="f">▲</button><button data-m="l">◀</button><button data-m="b">▼</button><button data-m="r">▶</button><button data-m="jump">⬆</button></div><div id="acts"><button id="break">⛏ Phá khối</button><button id="place">🧱 Đặt khối</button><button id="talk">💬 Nói chuyện</button><button id="eat">🍞 Ăn bánh</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
@@ -54,7 +54,7 @@ function tree(x,z){for(let y=1;y<=3;y++)addBlock(x,y,z,'wood');for(let dx=-2;dx<
 [[-7,-5],[6,-8],[10,7],[-11,9],[2,12]].forEach(p=>tree(p[0],p[1]));
 for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++)if(Math.abs(x)===3||Math.abs(z)===3)addBlock(x,1,z,'planks');
 for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)addBlock(x,1,z,'brick');
-const player={x:0,y:1.65,z:0,yaw:0,pitch:0,hp:5,food:3,wood:0,stone:0,blocks:0,vy:0,onGround:true};
+const player={x:0,y:1.65,z:0,yaw:0,pitch:0,hp:5,food:3,wood:0,stone:0,blocks:0,vy:0,onGround:true,faction:'human',infection:0};
 const npcData=[{x:4,z:2,type:'farmer',name:'Nông dân'},{x:-5,z:3,type:'merchant',name:'Thương nhân'},{x:3,z:-6,type:'guard',name:'Lính gác'},{x:11,z:4,type:'vampire',name:'Trinh sát ma cà rồng'}];
 function person(x,z,kind){const g=new THREE.Group();const colors={farmer:0xd5a84c,merchant:0x3d9da8,guard:0x9aa9b5,vampire:0x54245f};const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.9,.4),new THREE.MeshLambertMaterial({color:colors[kind]}));body.position.y=.9;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.48),new THREE.MeshLambertMaterial({color:kind==='vampire'?0xb8a1bd:0xe0bd9a}));head.position.y=1.58;g.add(head);if(kind==='vampire'){const eyes=new THREE.Mesh(new THREE.BoxGeometry(.25,.06,.04),new THREE.MeshBasicMaterial({color:0xff2222}));eyes.position.set(0,1.62,-.25);g.add(eyes)}g.position.set(x,0,z);scene.add(g);return g}
 const npcs=npcData.map(n=>({...n,obj:person(n.x,n.z,n.type)}));
@@ -68,7 +68,7 @@ function move(f,s){const fw=forward(),right=new THREE.Vector3(Math.cos(player.ya
 function targetBlock(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(blockMeshes,false);return hits.find(h=>h.distance<5)||null}
 function breakBlock(){const hit=targetBlock();if(!hit){say('Nhìn vào khối ở gần rồi phá.');return}const t=hit.object.userData.type;if(t==='grass'||t==='dirt'||t==='stone'||t==='wood'||t==='planks'||t==='brick'){if(t==='wood')player.wood++;else player.blocks++;removeBlock(hit.object);sync();say('Đã phá khối '+t)}}
 function placeBlock(){if(player.blocks<=0&&player.wood<=0){say('Chưa có vật liệu. Hãy phá khối trước.');return}const hit=targetBlock();if(!hit){say('Nhìn vào mặt một khối để đặt.');return}const p=hit.object.position.clone().add(hit.face.normal);if(p.y>8||p.y<0)return;if(player.wood>0){addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),'wood');player.wood--}else{addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),'stone');player.blocks--}sync()}
-function talk(){let n=npcs.find(n=>Math.hypot(n.x-player.x,n.z-player.z)<3);if(!n){say('Đến gần NPC để nói chuyện.');return}if(n.type==='farmer'){player.food++;say('Nông dân: Đây là bánh cho bạn!')}else if(n.type==='merchant'){if(player.wood>=2){player.wood-=2;player.food+=2;say('Đổi 2 gỗ lấy 2 bánh.')}else say('Thương nhân: Mang 2 gỗ đến đổi bánh.')}else if(n.type==='guard')say('Lính gác: Hãy bảo vệ ngôi làng khi trời tối!');else say('Trinh sát: Lãnh địa ma cà rồng ở phía đông.');sync()}
+function talk(){let n=npcs.find(n=>Math.hypot(n.x-player.x,n.z-player.z)<3);if(!n){say('Đến gần NPC để nói chuyện.');return}if(player.faction==='vampire'&&n.type!=='vampire'){n.type='vampire';n.name='Ma Cà Rồng mới';n.obj.children[0].material=mats.vampireBody||new THREE.MeshLambertMaterial({color:0x54245f});n.obj.children[1].material=new THREE.MeshLambertMaterial({color:0xb8a1bd});say('NPC đã chuyển phe Ma Cà Rồng!');return}if(n.type==='farmer'){player.food++;say('Nông dân: Đây là bánh cho bạn!')}else if(n.type==='merchant'){if(player.wood>=2){player.wood-=2;player.food+=2;say('Đổi 2 gỗ lấy 2 bánh.')}else say('Thương nhân: Mang 2 gỗ đến đổi bánh.')}else if(n.type==='guard')say('Lính gác: Hãy bảo vệ ngôi làng khi trời tối!');else say('Trinh sát: Lãnh địa ma cà rồng ở phía đông.');sync()}
 function eat(){if(!player.food){say('Bạn hết bánh rồi.');return}player.food--;player.hp=Math.min(5,player.hp+2);sync();say('Đã ăn bánh.')}
 document.getElementById('break').onclick=breakBlock;document.getElementById('place').onclick=placeBlock;document.getElementById('talk').onclick=talk;document.getElementById('eat').onclick=eat;
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -82,7 +82,7 @@ let last=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/16.67,2);last=now;
 if(keys.w||keys.arrowup)move(.12*dt,0);if(keys.s||keys.arrowdown)move(-.12*dt,0);if(keys.a||keys.arrowleft)move(0,-.12*dt);if(keys.d||keys.arrowright)move(0,.12*dt);
 player.vy-=.012*dt;player.y+=player.vy*dt;if(player.y<=1.65){player.y=1.65;player.vy=0;player.onGround=true}
-updateCamera();renderer.render(scene,camera)}
+if(player.faction==='human'){const nearVampire=npcs.some(n=>n.type==='vampire'&&Math.hypot(n.x-player.x,n.z-player.z)<3.2);if(nearVampire)player.infection=Math.min(100,player.infection+0.12*dt);else player.infection=Math.max(0,player.infection-0.015*dt);if(player.infection>=100){player.faction='vampire';player.infection=100;say('Chuyển hóa hoàn tất! Bạn đã trở thành Ma Cà Rồng.');document.querySelector('#hud .panel').textContent='🦇 Phe Ma Cà Rồng · VN VampireCraft 3D';}}document.getElementById('infection').textContent=Math.floor(player.infection);updateCamera();renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 sync();say('Chào mừng đến thế giới VN VampireCraft 3D!');
