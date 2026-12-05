@@ -6,7 +6,9 @@ A separate Roblox experience. It does not replace or modify the Minecraft Bedroc
 - An original generated block-style map with a Human settlement, Vampire settlement and neutral central plaza.
 - Three original block-style buildings in each settlement.
 - Three NPCs for each faction, spawned near their own settlement.
-- Basic pathfinding roaming with a timeout for failed MoveTo operations.
+- Role routines: Human guards patrol the settlement, farmers run a harvest cycle, merchants operate a market route; Vampire scouts patrol the perimeter, warriors guard the stronghold and nobles move between council points.
+- NPC nameplates show role names; server attributes record work status and simple counters (harvests, trade visits, patrols and scans).
+- Pathfinding movement has a timeout for failed MoveTo operations.
 - Persistent world-state DataStore adapter and shared calendar/faction simulation.
 - Abstract June War result; not yet a live battlefield.
 
@@ -14,7 +16,7 @@ A separate Roblox experience. It does not replace or modify the Minecraft Bedroc
 - `default.project.json`: Rojo mapping.
 - `src/ReplicatedStorage/VNVCShared`: shared Luau config and simulation.
 - `src/ServerScriptService/VNVCWorldBuilder.lua`: generated map.
-- `src/ServerScriptService/VNVCNpcService.lua`: NPC rig creation and roaming.
+- `src/ServerScriptService/VNVCNpcService.lua`: NPC rig creation, nameplates and role routines.
 - `src/ServerScriptService/VNVCServer.server.lua`: server startup, simulation and persistence.
 
 ## Studio setup and limitations
