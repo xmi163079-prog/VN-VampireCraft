@@ -28,7 +28,8 @@ for (const [name, faction, role] of roles) {
 
 assert.ok(main.includes("world.afterEvents.playerInteractWithEntity.subscribe"), "entity interaction event missing");
 assert.ok(main.includes('countItem(inventory, "minecraft:emerald") < 5'), "merchant emerald check missing");
-assert.ok(main.includes('new ItemStack("minecraft:bread", 1)'), "bread reward missing");
+assert.ok(main.includes('giveItem(player, "minecraft:bread", 1)'), "bread reward missing");
+assert.ok(main.includes("const leftover = container.addItem(new ItemStack(typeId, amount));"), "inventory overflow handling missing");
 assert.ok(main.includes('player.setDynamicProperty("vnvc:diplomacy", score)'), "diplomacy persistence missing");
 
 console.log("Bedrock NPC checks passed: 6 entity definitions, touch prompts, role mappings, interaction event, trade and diplomacy.");
