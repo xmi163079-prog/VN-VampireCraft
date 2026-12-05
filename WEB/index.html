@@ -1,60 +1,91 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#83c9f4"><title>VN VampireCraft 3D</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17251c">
+<title>VN VampireCraft 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9f4;color:#fff;font-family:system-ui,Arial;touch-action:none}canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;pointer-events:none}.panel{background:#17212bd9;border:2px solid #73818b;border-radius:7px;padding:7px 10px;font-size:12px;text-shadow:1px 1px #000}
-#brand{position:absolute;top:8px;left:8px}#stats{position:absolute;top:8px;right:8px;text-align:right}
-#hint{position:absolute;top:58px;left:8px;max-width:240px}
-#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);display:none;white-space:nowrap}
-#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:300;text-shadow:1px 1px #000}
-#mobile{position:fixed;inset:0;pointer-events:none}.pad{position:absolute;left:12px;bottom:18px;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:3px;pointer-events:auto}
-button{background:#26343dcc;color:#fff;border:2px solid #a5b0b8;border-radius:7px;font-weight:700;text-shadow:1px 1px #000;touch-action:none;min-width:44px;min-height:44px}
-.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.pad button:nth-child(5){grid-column:2;grid-row:3}
-.actions{position:absolute;right:12px;bottom:18px;display:grid;grid-template-columns:repeat(2,76px);gap:6px;pointer-events:auto}.actions button{font-size:11px;padding:4px}
-#look{position:absolute;right:0;top:25%;width:55%;height:45%;pointer-events:auto}
-@media(min-width:800px){.pad{left:24px;bottom:24px}.actions{right:24px;bottom:24px}#hint{max-width:320px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87b9d8;color:#fff;font-family:system-ui,Arial;touch-action:none}
+#view{width:100%;height:100%;display:block}
+.panel{background:#142019d9;border:2px solid #71846c;border-radius:5px;padding:7px 10px;text-shadow:1px 1px #000}
+#hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;font-size:12px}
+#hint{position:fixed;top:52px;left:8px;max-width:245px;font-size:11px;pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+#controls{position:fixed;bottom:12px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;gap:8px}
+#pad{display:grid;grid-template-columns:43px 43px 43px;grid-template-rows:43px 43px 43px;gap:3px}
+button{color:white;background:#26382bdc;border:2px solid #879b7c;border-radius:5px;min-width:43px;min-height:43px;font-weight:700;touch-action:none;text-shadow:1px 1px #000}
+#pad button:nth-child(1){grid-column:2}#pad button:nth-child(2){grid-column:1;grid-row:2}#pad button:nth-child(3){grid-column:2;grid-row:2}#pad button:nth-child(4){grid-column:3;grid-row:2}#pad button:nth-child(5){grid-column:2;grid-row:3}
+#acts{display:grid;grid-template-columns:repeat(2,minmax(60px,1fr));gap:5px}
+#acts button{font-size:11px;padding:3px}
+#toast{position:fixed;top:100px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap;font-size:12px}
+#look{position:fixed;inset:0 0 115px 35%;z-index:1;touch-action:none}
+#controls,#hud,#hint,#cross,#toast{z-index:2}
+@media(min-width:750px){#controls{max-width:700px;left:50%;right:auto;width:95%;transform:translateX(-50%)}}
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand" class="panel">🦇 VN VAMPIRECRAFT 3D · Ngày <span id="day">1</span></div><div id="stats" class="panel">❤️ <span id="hp">10</span>　🍞 <span id="food">5</span><br>🪵 <span id="wood">0</span>　🪨 <span id="stone">0</span></div><div id="hint" class="panel">Thế giới khối vuông 3D. Kéo vùng bên phải để nhìn quanh; dùng nút di chuyển, đào, đặt khối và nói chuyện.</div><div id="toast" class="panel"></div><div id="cross">+</div></div>
-<div id="mobile"><div class="pad"><button data-m="forward">▲</button><button data-m="left">◀</button><button data-m="back">▼</button><button data-m="right">▶</button><button data-m="jump">⤒</button></div><div id="look"></div><div class="actions"><button id="mine">⛏ ĐÀO</button><button id="place">🧱 ĐẶT</button><button id="talk">💬 NÓI</button><button id="eat">🍞 ĂN</button></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x83c9f4);scene.fog=new THREE.Fog(0x83c9f4,18,48);
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.position.set(0,2,5);
-const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd8efff,0x52613c,1.8));const sun=new THREE.DirectionalLight(0xfff1cf,2.1);sun.position.set(-10,20,8);sun.castShadow=true;scene.add(sun);
-const mats={grass:new THREE.MeshLambertMaterial({color:0x64a83f}),dirt:new THREE.MeshLambertMaterial({color:0x805333}),stone:new THREE.MeshLambertMaterial({color:0x858b8c}),wood:new THREE.MeshLambertMaterial({color:0x79502e}),leaves:new THREE.MeshLambertMaterial({color:0x347c38}),water:new THREE.MeshLambertMaterial({color:0x397fba}),brick:new THREE.MeshLambertMaterial({color:0x9a9a91}),sand:new THREE.MeshLambertMaterial({color:0xc9b46b})};
-const cube=new THREE.BoxGeometry(1,1,1),blocks=new Map(),solid=[];const key=(x,y,z)=>x+','+y+','+z;
-function addBlock(x,y,z,type){const mesh=new THREE.Mesh(cube,mats[type]||mats.grass);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={x,y,z,type};scene.add(mesh);blocks.set(key(x,y,z),mesh);solid.push(mesh);return mesh}
-function removeBlock(mesh){scene.remove(mesh);blocks.delete(key(mesh.userData.x,mesh.userData.y,mesh.userData.z));const i=solid.indexOf(mesh);if(i>=0)solid.splice(i,1)}
-const SIZE=30;for(let x=-SIZE/2;x<SIZE/2;x++)for(let z=-SIZE/2;z<SIZE/2;z++){const edge=Math.abs(x)>13||Math.abs(z)>13;addBlock(x,-1,z,edge?'sand':'grass');if(!edge)addBlock(x,-2,z,'dirt');if((x*17+z*29)%37===0&&Math.abs(x)>3)addBlock(x,0,z,'stone')}
-function tree(x,z){for(let y=0;y<3;y++)addBlock(x,y,z,'wood');for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=2;dy<=4;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===4?1:0)<5)addBlock(x+dx,dy,z+dz,'leaves')}
-[[-7,-5],[6,-8],[9,5],[-10,8],[3,10],[-3,-11]].forEach(p=>tree(...p));
-for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)if(Math.abs(x)===2||Math.abs(z)===2)addBlock(x,0,z,'brick');
-function person(x,z,shirt,skin=0xe1b68a){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.55,.75,.32),new THREE.MeshLambertMaterial({color:shirt}));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),new THREE.MeshLambertMaterial({color:skin}));head.position.y=1.65;g.add(head);const legs=new THREE.Mesh(new THREE.BoxGeometry(.48,.55,.3),new THREE.MeshLambertMaterial({color:0x39485c}));legs.position.y=.38;g.add(legs);g.position.set(x,0,z);scene.add(g);return g}
-const npcs=[{mesh:person(-2,1,0xc99b42),name:'Nông dân'},{mesh:person(4,-2,0x3d8da8),name:'Thương nhân'},{mesh:person(-5,3,0x65798f),name:'Lính gác'}];
-const vampire=person(8,-7,0x51245f,0xc7a3c7);vampire.children[0].material.color.set(0x51245f);let vampireAlive=true;
-const player={hp:10,food:5,wood:0,stone:0,day:1,vy:0,onGround:true};let yaw=0,pitch=0;camera.position.set(0,1.7,6);const ray=new THREE.Raycaster();const center=new THREE.Vector2(0,0);let toastTimer;
-function say(t){const e=document.querySelector('#toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',1900)}
-function sync(){for(const [id,v] of [['hp',player.hp],['food',player.food],['wood',player.wood],['stone',player.stone],['day',player.day]])document.getElementById(id).textContent=v}
-const keys={};let moveTouch={};function pressed(k){return !!keys[k]||!!moveTouch[k]}
-function groundAt(x,z){return 0}
-function update(dt){const speed=4.2;let f=(pressed('forward')?1:0)-(pressed('back')?1:0),s=(pressed('right')?1:0)-(pressed('left')?1:0);const len=Math.hypot(f,s)||1;f/=len;s/=len;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;const nx=camera.position.x+dx,nz=camera.position.z+dz;if(Math.abs(nx)<14&&Math.abs(nz)<14){camera.position.x=nx;camera.position.z=nz}camera.position.y+=player.vy*dt;if(camera.position.y>1.7){player.vy-=18*dt;player.onGround=false}else{camera.position.y=1.7;player.vy=0;player.onGround=true}camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}
-function target(){ray.setFromCamera(center,camera);return ray.intersectObjects(solid,false).find(h=>h.distance<5)}
-function mine(){const hit=target();if(!hit){say('Nhìn vào khối ở gần để đào.');return}const b=hit.object,t=b.userData.type;if(t==='leaves'||t==='wood'){player.wood++;say('Nhận được gỗ.')}else if(t==='stone'||t==='brick'){player.stone++;say('Nhận được đá.')}else say('Đã phá khối đất.');removeBlock(b);sync()}
-function place(){if(player.stone<=0){say('Bạn cần đào đá trước.');return}const hit=target();if(!hit){say('Nhìn vào mặt khối để đặt.');return}const p=hit.point.clone().add(hit.face.normal.clone().multiplyScalar(.51));const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);if(y<0||y>6||camera.position.distanceTo(new THREE.Vector3(x,y,z))<1.3||blocks.has(key(x,y,z))){say('Không thể đặt ở vị trí này.');return}addBlock(x,y,z,'stone');player.stone--;sync()}
-function talk(){let n=npcs.find(n=>n.mesh.position.distanceTo(camera.position)<3);if(n){if(n.name==='Nông dân'){player.food++;say('Nông dân: Đây, tặng bạn một ổ bánh!')}else if(n.name==='Thương nhân'){if(player.wood>=2){player.wood-=2;player.food+=2;say('Đổi 2 gỗ lấy 2 bánh.')}else say('Thương nhân: Mang 2 gỗ đến đổi bánh nhé.')}else say('Lính gác: Hãy đề phòng ma cà rồng khi trời tối.')}else if(vampireAlive&&vampire.position.distanceTo(camera.position)<4)say('Ma cà rồng đang rình rập! Hãy tránh xa!');else say('Hãy đến gần NPC để nói chuyện.');sync()}
-function eat(){if(player.food<=0){say('Bạn đã hết bánh.');return}player.food--;player.hp=Math.min(10,player.hp+3);say('Bạn ăn bánh và hồi phục.');sync()}
-document.querySelectorAll('[data-m]').forEach(b=>{const k=b.dataset.m;b.addEventListener('pointerdown',e=>{e.preventDefault();moveTouch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>moveTouch[k]=false)});
-document.getElementById('look').addEventListener('pointerdown',e=>{e.preventDefault();const id=e.pointerId;let lx=e.clientX,ly=e.clientY;e.currentTarget.setPointerCapture(id);const move=ev=>{if(ev.pointerId!==id)return;const dx=ev.clientX-lx,dy=ev.clientY-ly;lx=ev.clientX;ly=ev.clientY;yaw-=dx*.006;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.005))};const end=ev=>{if(ev.pointerId===id){e.currentTarget.removeEventListener('pointermove',move);e.currentTarget.removeEventListener('pointerup',end)}};e.currentTarget.addEventListener('pointermove',move);e.currentTarget.addEventListener('pointerup',end)});
-document.getElementById('mine').onclick=mine;document.getElementById('place').onclick=place;document.getElementById('talk').onclick=talk;document.getElementById('eat').onclick=eat;
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()] = true;if(e.code==='Space'&&player.onGround)player.vy=7});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let last=performance.now();function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+<canvas id="view"></canvas><div id="look"></div>
+<div id="hud"><div class="panel">🦇 VN VampireCraft 3D <span id="day">Ngày 1</span></div><div class="panel">❤️ <span id="hp">5</span>　🍞 <span id="food">3</span>　🪵 <span id="wood">0</span></div></div>
+<div id="hint" class="panel">WASD/nút trái: di chuyển · Kéo vùng phải: xoay camera · Chạm khối rồi phá/đặt</div><div id="cross">+</div><div id="toast" class="panel"></div>
+<div id="controls"><div id="pad"><button data-m="f">▲</button><button data-m="l">◀</button><button data-m="b">▼</button><button data-m="r">▶</button><button data-m="jump">⬆</button></div><div id="acts"><button id="break">⛏ Phá khối</button><button id="place">🧱 Đặt khối</button><button id="talk">💬 Nói chuyện</button><button id="eat">🍞 Ăn bánh</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+(()=> {
+const canvas=document.getElementById('view');
+if(!window.THREE){document.getElementById('hint').textContent='Không tải được thư viện 3D. Kiểm tra kết nối Internet rồi tải lại.';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b9d8);scene.fog=new THREE.Fog(0x87b9d8,18,42);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.rotation.order='YXZ';
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+scene.add(new THREE.HemisphereLight(0xd9edff,0x52613b,2));
+const sun=new THREE.DirectionalLight(0xfff1cf,2.1);sun.position.set(-8,16,7);sun.castShadow=true;scene.add(sun);
+const mats={
+grass:new THREE.MeshLambertMaterial({color:0x5c9b45}),dirt:new THREE.MeshLambertMaterial({color:0x795238}),
+stone:new THREE.MeshLambertMaterial({color:0x858b8c}),wood:new THREE.MeshLambertMaterial({color:0x86552e}),
+leaves:new THREE.MeshLambertMaterial({color:0x286d36}),planks:new THREE.MeshLambertMaterial({color:0xb17b43}),
+water:new THREE.MeshLambertMaterial({color:0x367ca8}),brick:new THREE.MeshLambertMaterial({color:0x927c62})
+};
+const geo=new THREE.BoxGeometry(1,1,1),blocks=new Map(),blockMeshes=[];
+function key(x,y,z){return x+','+y+','+z}
+function addBlock(x,y,z,type){const k=key(x,y,z);if(blocks.has(k))return;const mesh=new THREE.Mesh(geo,mats[type]||mats.dirt);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={x,y,z,type};scene.add(mesh);blocks.set(k,mesh);blockMeshes.push(mesh)}
+function removeBlock(mesh){blocks.delete(key(mesh.userData.x,mesh.userData.y,mesh.userData.z));scene.remove(mesh);const i=blockMeshes.indexOf(mesh);if(i>=0)blockMeshes.splice(i,1)}
+for(let x=-18;x<=18;x++)for(let z=-18;z<=18;z++){addBlock(x,-1,z,'dirt');addBlock(x,0,z,'grass')}
+function tree(x,z){for(let y=1;y<=3;y++)addBlock(x,y,z,'wood');for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let y=3;y<=5;y++)if(Math.abs(dx)+Math.abs(dz)+(y===5?1:0)<=4)addBlock(x+dx,y,z+dz,'leaves')}
+[[-7,-5],[6,-8],[10,7],[-11,9],[2,12]].forEach(p=>tree(p[0],p[1]));
+for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++)if(Math.abs(x)===3||Math.abs(z)===3)addBlock(x,1,z,'planks');
+for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)addBlock(x,1,z,'brick');
+const player={x:0,y:1.65,z:0,yaw:0,pitch:0,hp:5,food:3,wood:0,stone:0,blocks:0,vy:0,onGround:true};
+const npcData=[{x:4,z:2,type:'farmer',name:'Nông dân'},{x:-5,z:3,type:'merchant',name:'Thương nhân'},{x:3,z:-6,type:'guard',name:'Lính gác'},{x:11,z:4,type:'vampire',name:'Trinh sát ma cà rồng'}];
+function person(x,z,kind){const g=new THREE.Group();const colors={farmer:0xd5a84c,merchant:0x3d9da8,guard:0x9aa9b5,vampire:0x54245f};const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.9,.4),new THREE.MeshLambertMaterial({color:colors[kind]}));body.position.y=.9;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.48),new THREE.MeshLambertMaterial({color:kind==='vampire'?0xb8a1bd:0xe0bd9a}));head.position.y=1.58;g.add(head);if(kind==='vampire'){const eyes=new THREE.Mesh(new THREE.BoxGeometry(.25,.06,.04),new THREE.MeshBasicMaterial({color:0xff2222}));eyes.position.set(0,1.62,-.25);g.add(eyes)}g.position.set(x,0,z);scene.add(g);return g}
+const npcs=npcData.map(n=>({...n,obj:person(n.x,n.z,n.type)}));
+camera.position.set(player.x,player.y,player.z);
+let day=1,night=false;const ray=new THREE.Raycaster();let selected=null;let toastTimer;
+function say(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',1800)}
+function sync(){['hp','food','wood','day'].forEach(id=>document.getElementById(id).textContent=id==='day'?'Ngày '+day:player[id])}
+function forward(){return new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw))}
+function updateCamera(){camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ')}
+function move(f,s){const fw=forward(),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const nx=player.x+fw.x*f+right.x*s,nz=player.z+fw.z*f+right.z*s;if(Math.abs(nx)<18&&Math.abs(nz)<18){player.x=nx;player.z=nz}}
+function targetBlock(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(blockMeshes,false);return hits.find(h=>h.distance<5)||null}
+function breakBlock(){const hit=targetBlock();if(!hit){say('Nhìn vào khối ở gần rồi phá.');return}const t=hit.object.userData.type;if(t==='grass'||t==='dirt'||t==='stone'||t==='wood'||t==='planks'||t==='brick'){if(t==='wood')player.wood++;else player.blocks++;removeBlock(hit.object);sync();say('Đã phá khối '+t)}}
+function placeBlock(){if(player.blocks<=0&&player.wood<=0){say('Chưa có vật liệu. Hãy phá khối trước.');return}const hit=targetBlock();if(!hit){say('Nhìn vào mặt một khối để đặt.');return}const p=hit.object.position.clone().add(hit.face.normal);if(p.y>8||p.y<0)return;if(player.wood>0){addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),'wood');player.wood--}else{addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),'stone');player.blocks--}sync()}
+function talk(){let n=npcs.find(n=>Math.hypot(n.x-player.x,n.z-player.z)<3);if(!n){say('Đến gần NPC để nói chuyện.');return}if(n.type==='farmer'){player.food++;say('Nông dân: Đây là bánh cho bạn!')}else if(n.type==='merchant'){if(player.wood>=2){player.wood-=2;player.food+=2;say('Đổi 2 gỗ lấy 2 bánh.')}else say('Thương nhân: Mang 2 gỗ đến đổi bánh.')}else if(n.type==='guard')say('Lính gác: Hãy bảo vệ ngôi làng khi trời tối!');else say('Trinh sát: Lãnh địa ma cà rồng ở phía đông.');sync()}
+function eat(){if(!player.food){say('Bạn hết bánh rồi.');return}player.food--;player.hp=Math.min(5,player.hp+2);sync();say('Đã ăn bánh.')}
+document.getElementById('break').onclick=breakBlock;document.getElementById('place').onclick=placeBlock;document.getElementById('talk').onclick=talk;document.getElementById('eat').onclick=eat;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let look=document.getElementById('look'),drag=false,lastX=0,lastY=0;
+look.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)});
+look.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.006;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-dy*.005));updateCamera()});
+look.addEventListener('pointerup',()=>drag=false);look.addEventListener('pointercancel',()=>drag=false);
+function jump(){if(player.onGround){player.vy=.19;player.onGround=false}}
+document.querySelectorAll('[data-m]').forEach(b=>{const m=b.dataset.m;let timer=null;function run(){if(m==='jump'){jump();return}if(m==='f')move(.16,0);if(m==='b')move(-.16,0);if(m==='l')move(0,-.16);if(m==='r')move(0,.16)}b.addEventListener('pointerdown',e=>{e.preventDefault();run();timer=setInterval(run,55)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearInterval(timer)))});
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/16.67,2);last=now;
+if(keys.w||keys.arrowup)move(.12*dt,0);if(keys.s||keys.arrowdown)move(-.12*dt,0);if(keys.a||keys.arrowleft)move(0,-.12*dt);if(keys.d||keys.arrowright)move(0,.12*dt);
+player.vy-=.012*dt;player.y+=player.vy*dt;if(player.y<=1.65){player.y=1.65;player.vy=0;player.onGround=true}
+updateCamera();renderer.render(scene,camera)}
+requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 sync();say('Chào mừng đến thế giới VN VampireCraft 3D!');
+})();
 </script>
 </body></html>
