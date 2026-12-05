@@ -52,6 +52,14 @@
       },
       "minecraft:behavior.random_look_around": {
         "priority": 8
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "interact_text": "Nói chuyện",
+            "swing": false
+          }
+        ]
       }
     }
   }
