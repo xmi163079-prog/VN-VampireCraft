@@ -6,6 +6,7 @@ local Config = require(shared:WaitForChild("Config"))
 local WorldState = require(shared:WaitForChild("WorldState"))
 local WorldBuilder = require(script.Parent:WaitForChild("VNVCWorldBuilder"))
 local NpcService = require(script.Parent:WaitForChild("VNVCNpcService"))
+local InteractionService = require(script.Parent:WaitForChild("VNVCInteractionService"))
 local store = DataStoreService:GetDataStore(Config.DATASTORE_NAME)
 local state = WorldState.new()
 local saving = false
@@ -27,8 +28,13 @@ local function printStatus()
 end
 loadState()
 local map = WorldBuilder.build()
-if map then NpcService.start({Human=map.humanSpawn,Vampire=map.vampireSpawn})
-else warn("[VNVC] Map generation failed; NPCs were not spawned.") end
+if map then
+    NpcService.start({Human=map.humanSpawn,Vampire=map.vampireSpawn})
+    local npcFolder = workspace:WaitForChild("VNVC_NPCs")
+    InteractionService.start(map.folder, npcFolder)
+else
+    warn("[VNVC] Map generation failed; NPCs were not spawned.")
+end
 printStatus()
 task.spawn(function()
     while true do
