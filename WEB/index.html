@@ -2,51 +2,59 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101a20"><title>VN VampireCraft Web</title>
+<meta name="theme-color" content="#83c9f4"><title>VN VampireCraft 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a20;color:#eef4e9;font-family:system-ui, sans-serif;touch-action:none}
-#game{display:block;width:100vw;height:100dvh;background:#182c27;image-rendering:pixelated}
-#top{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
-.panel{background:#101820d9;border:1px solid #597064;border-radius:9px;padding:7px 10px;font-size:12px}
-#help{position:fixed;top:58px;left:8px;max-width:230px;pointer-events:none}
-#controls{position:fixed;bottom:12px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end}
-.pad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:3px}
-button{border:1px solid #789080;background:#17251fe8;color:white;border-radius:9px;font-size:17px;min-width:42px;min-height:42px;touch-action:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9f4;color:#fff;font-family:system-ui,Arial;touch-action:none}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}.panel{background:#17212bd9;border:2px solid #73818b;border-radius:7px;padding:7px 10px;font-size:12px;text-shadow:1px 1px #000}
+#brand{position:absolute;top:8px;left:8px}#stats{position:absolute;top:8px;right:8px;text-align:right}
+#hint{position:absolute;top:58px;left:8px;max-width:240px}
+#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);display:none;white-space:nowrap}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:300;text-shadow:1px 1px #000}
+#mobile{position:fixed;inset:0;pointer-events:none}.pad{position:absolute;left:12px;bottom:18px;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:3px;pointer-events:auto}
+button{background:#26343dcc;color:#fff;border:2px solid #a5b0b8;border-radius:7px;font-weight:700;text-shadow:1px 1px #000;touch-action:none;min-width:44px;min-height:44px}
 .pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.pad button:nth-child(5){grid-column:2;grid-row:3}
-.actions{display:grid;grid-template-columns:repeat(2, minmax(65px,1fr));gap:6px}.actions button{font-size:12px;padding:0 7px}
-#toast{position:fixed;top:112px;left:50%;transform:translateX(-50%);background:#101820ed;padding:8px 12px;border-radius:8px;border:1px solid #789080;font-size:13px;display:none}
-@media(min-width:700px){#controls{max-width:680px;left:50%;right:auto;width:95%;transform:translateX(-50%)}}
-</style></head>
+.actions{position:absolute;right:12px;bottom:18px;display:grid;grid-template-columns:repeat(2,76px);gap:6px;pointer-events:auto}.actions button{font-size:11px;padding:4px}
+#look{position:absolute;right:0;top:25%;width:55%;height:45%;pointer-events:auto}
+@media(min-width:800px){.pad{left:24px;bottom:24px}.actions{right:24px;bottom:24px}#hint{max-width:320px}}
+</style>
+</head>
 <body>
-<canvas id="game"></canvas>
-<div id="top"><div class="panel">🦇 VN VampireCraft Web <span id="day">Ngày 1</span></div><div class="panel">❤️ <span id="hp">5</span>　🍞 <span id="food">3</span>　🪵 <span id="wood">0</span></div></div>
-<div id="help" class="panel">Chạm nút để di chuyển. Đến gần cây/đá/NPC rồi chọn hành động. Bản thử nghiệm Web độc lập.</div>
-<div id="toast"></div>
-<div id="controls">
-<div class="pad"><button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button><button data-move="wait">•</button></div>
-<div class="actions"><button id="act">⛏️ Thu thập</button><button id="talk">💬 Nói chuyện</button><button id="build">🧱 Đặt khối</button><button id="eat">🍞 Ăn bánh</button></div>
-</div>
-<script>
-(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W,H,scale=1;
-function resize(){W=c.width=Math.floor(innerWidth*devicePixelRatio);H=c.height=Math.floor(innerHeight*devicePixelRatio);scale=devicePixelRatio;ctx.setTransform(scale,0,0,scale,0,0);W=innerWidth;H=innerHeight;draw()}addEventListener('resize',resize);
-const mapW=25,mapH=25,tiles=[];for(let y=0;y<mapH;y++){tiles[y]=[];for(let x=0;x<mapW;x++){let edge=x===0||y===0||x===mapW-1||y===mapH-1;let r=(x*17+y*31)%19;tiles[y][x]=edge?'water':r===0?'tree':r===1?'stone':'grass'}}
-let player={x:12,y:12,hp:5,food:3,wood:0,blocks:0},day=1;
-const npcs=[{x:10,y:12,name:'Bác nông dân',type:'farmer'},{x:15,y:10,name:'Người buôn',type:'merchant'},{x:17,y:16,name:'Lính gác',type:'guard'}];
-let mobs=[{x:20,y:5,hp:2}];let toastTimer;
-function say(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',1900)}
-function near(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=1}
-function move(dx,dy){let x=player.x+dx,y=player.y+dy;if(x<1||y<1||x>=mapW-1||y>=mapH-1)return;if(tiles[y][x]==='water')return;let m=mobs.find(v=>v.x===x&&v.y===y);if(m){m.hp--;say('Bạn đánh lui sinh vật bóng đêm!');if(m.hp<=0){mobs=mobs.filter(v=>v!==m);player.food++;say('Nhận được 1 bánh.')}sync();draw();return}player.x=x;player.y=y;if(Math.random()<.16){let m=mobs[0];if(m&&near(player,m)){player.hp=Math.max(0,player.hp-1);say('Sinh vật bóng đêm áp sát!');if(!player.hp){player.hp=5;player.x=12;player.y=12;player.food=Math.max(0,player.food-1);say('Bạn đã hồi sinh tại căn cứ.')}}}sync();draw()}
-function sync(){document.getElementById('hp').textContent=player.hp;document.getElementById('food').textContent=player.food;document.getElementById('wood').textContent=player.wood;document.getElementById('day').textContent='Ngày '+day}
-function action(){let target=[{x:player.x,y:player.y-1},{x:player.x+1,y:player.y},{x:player.x,y:player.y+1},{x:player.x-1,y:player.y}].find(p=>['tree','stone'].includes(tiles[p.y]?.[p.x]));if(!target){say('Không có cây hoặc đá cạnh bạn.');return}let t=tiles[target.y][target.x];if(t==='tree'){player.wood++;tiles[target.y][target.x]='grass';say('Thu thập được 1 gỗ.')}else{player.blocks++;tiles[target.y][target.x]='grass';say('Thu thập được 1 khối đá.')}sync();draw()}
-function talk(){let n=npcs.find(n=>near(player,n));if(!n){say('Hãy đến sát một NPC.');return}if(n.type==='farmer'){player.food++;say('Nông dân: Đây, nhận một ổ bánh!')}else if(n.type==='merchant'){if(player.wood>=2){player.wood-=2;player.food+=2;say('Thương nhân đổi 2 gỗ lấy 2 bánh.')}else say('Thương nhân: Mang 2 gỗ đến đổi bánh nhé.')}else say('Lính gác: Cẩn thận! Ma cà rồng xuất hiện khi trời tối.');sync()}
-function build(){if(player.blocks<=0){say('Bạn chưa có khối đá.');return}let p=[{x:player.x,y:player.y-1},{x:player.x+1,y:player.y},{x:player.x,y:player.y+1},{x:player.x-1,y:player.y}].find(p=>tiles[p.y]?.[p.x]==='grass'&&!npcs.some(n=>n.x===p.x&&n.y===p.y));if(!p){say('Không có ô trống cạnh bạn.');return}tiles[p.y][p.x]='wall';player.blocks--;sync();draw()}
-function eat(){if(player.food<=0){say('Bạn không có bánh.');return}player.food--;player.hp=Math.min(5,player.hp+2);say('Bạn đã ăn và hồi phục.');sync();draw()}
-function draw(){if(!ctx||!W)return;ctx.clearRect(0,0,W,H);let tile=Math.min((W-24)/11,(H-150)/10);tile=Math.max(20,Math.min(48,tile));let ox=W/2-player.x*tile-tile/2,oy=H/2-player.y*tile-tile/2+10;
-for(let y=player.y-6;y<=player.y+6;y++)for(let x=player.x-6;x<=player.x+6;x++){let t=tiles[y]?.[x];if(!t)continue;let sx=ox+x*tile,sy=oy+y*tile;ctx.fillStyle=t==='grass'?'#477b49':t==='water'?'#285b79':t==='tree'?'#315d39':t==='stone'?'#737d7b': '#806b50';ctx.fillRect(sx,sy,tile-1,tile-1);if(t==='tree'){ctx.fillStyle='#173d2b';ctx.fillRect(sx+tile*.2,sy+tile*.12,tile*.6,tile*.58);ctx.fillStyle='#765638';ctx.fillRect(sx+tile*.43,sy+tile*.62,tile*.16,tile*.3)}if(t==='stone'){ctx.fillStyle='#a6aaa1';ctx.fillRect(sx+tile*.2,sy+tile*.25,tile*.55,tile*.5)}if(t==='wall'){ctx.fillStyle='#aaa18b';ctx.fillRect(sx+3,sy+3,tile-7,tile-7)}}
-for(const n of npcs){let sx=ox+n.x*tile,sy=oy+n.y*tile;ctx.fillStyle=n.type==='farmer'?'#d2ad56':n.type==='merchant'?'#4d9db0':'#aab5c2';ctx.fillRect(sx+tile*.25,sy+tile*.18,tile*.5,tile*.68);ctx.fillStyle='#fff';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText(n.name,sx+tile/2,sy-3)}
-for(const m of mobs){let sx=ox+m.x*tile,sy=oy+m.y*tile;ctx.fillStyle='#542a68';ctx.fillRect(sx+tile*.2,sy+tile*.15,tile*.6,tile*.7);ctx.fillStyle='#ff4545';ctx.fillRect(sx+tile*.32,sy+tile*.3,4,4);ctx.fillRect(sx+tile*.58,sy+tile*.3,4,4)}
-let px=ox+player.x*tile,py=oy+player.y*tile;ctx.fillStyle='#d9e7f1';ctx.fillRect(px+tile*.25,py+tile*.15,tile*.5,tile*.7);ctx.fillStyle='#c33b3b';ctx.fillRect(px+tile*.25,py+tile*.48,tile*.5,tile*.34);ctx.fillStyle='#18202a';ctx.fillRect(px+tile*.35,py+tile*.3,3,3);ctx.fillRect(px+tile*.58,py+tile*.3,3,3)}
-document.querySelectorAll('[data-move]').forEach(b=>{let dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0],wait:[0,0]};b.addEventListener('pointerdown',e=>{e.preventDefault();let [dx,dy]=dirs[b.dataset.move];if(dx||dy)move(dx,dy);else{day++;mobs.forEach(m=>{if(Math.abs(m.x-player.x)+Math.abs(m.y-player.y)>1){m.x+=Math.sign(player.x-m.x);m.y+=Math.sign(player.y-m.y)}});say('Một khoảng thời gian đã trôi qua.');draw()}})});
-document.getElementById('act').onclick=action;document.getElementById('talk').onclick=talk;document.getElementById('build').onclick=build;document.getElementById('eat').onclick=eat;
-addEventListener('keydown',e=>{let d={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[e.key];if(d)move(...d)});resize();sync();})();
-</script></body></html>
+<div id="hud"><div id="brand" class="panel">🦇 VN VAMPIRECRAFT 3D · Ngày <span id="day">1</span></div><div id="stats" class="panel">❤️ <span id="hp">10</span>　🍞 <span id="food">5</span><br>🪵 <span id="wood">0</span>　🪨 <span id="stone">0</span></div><div id="hint" class="panel">Thế giới khối vuông 3D. Kéo vùng bên phải để nhìn quanh; dùng nút di chuyển, đào, đặt khối và nói chuyện.</div><div id="toast" class="panel"></div><div id="cross">+</div></div>
+<div id="mobile"><div class="pad"><button data-m="forward">▲</button><button data-m="left">◀</button><button data-m="back">▼</button><button data-m="right">▶</button><button data-m="jump">⤒</button></div><div id="look"></div><div class="actions"><button id="mine">⛏ ĐÀO</button><button id="place">🧱 ĐẶT</button><button id="talk">💬 NÓI</button><button id="eat">🍞 ĂN</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x83c9f4);scene.fog=new THREE.Fog(0x83c9f4,18,48);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.position.set(0,2,5);
+const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd8efff,0x52613c,1.8));const sun=new THREE.DirectionalLight(0xfff1cf,2.1);sun.position.set(-10,20,8);sun.castShadow=true;scene.add(sun);
+const mats={grass:new THREE.MeshLambertMaterial({color:0x64a83f}),dirt:new THREE.MeshLambertMaterial({color:0x805333}),stone:new THREE.MeshLambertMaterial({color:0x858b8c}),wood:new THREE.MeshLambertMaterial({color:0x79502e}),leaves:new THREE.MeshLambertMaterial({color:0x347c38}),water:new THREE.MeshLambertMaterial({color:0x397fba}),brick:new THREE.MeshLambertMaterial({color:0x9a9a91}),sand:new THREE.MeshLambertMaterial({color:0xc9b46b})};
+const cube=new THREE.BoxGeometry(1,1,1),blocks=new Map(),solid=[];const key=(x,y,z)=>x+','+y+','+z;
+function addBlock(x,y,z,type){const mesh=new THREE.Mesh(cube,mats[type]||mats.grass);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={x,y,z,type};scene.add(mesh);blocks.set(key(x,y,z),mesh);solid.push(mesh);return mesh}
+function removeBlock(mesh){scene.remove(mesh);blocks.delete(key(mesh.userData.x,mesh.userData.y,mesh.userData.z));const i=solid.indexOf(mesh);if(i>=0)solid.splice(i,1)}
+const SIZE=30;for(let x=-SIZE/2;x<SIZE/2;x++)for(let z=-SIZE/2;z<SIZE/2;z++){const edge=Math.abs(x)>13||Math.abs(z)>13;addBlock(x,-1,z,edge?'sand':'grass');if(!edge)addBlock(x,-2,z,'dirt');if((x*17+z*29)%37===0&&Math.abs(x)>3)addBlock(x,0,z,'stone')}
+function tree(x,z){for(let y=0;y<3;y++)addBlock(x,y,z,'wood');for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=2;dy<=4;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===4?1:0)<5)addBlock(x+dx,dy,z+dz,'leaves')}
+[[-7,-5],[6,-8],[9,5],[-10,8],[3,10],[-3,-11]].forEach(p=>tree(...p));
+for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)if(Math.abs(x)===2||Math.abs(z)===2)addBlock(x,0,z,'brick');
+function person(x,z,shirt,skin=0xe1b68a){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.55,.75,.32),new THREE.MeshLambertMaterial({color:shirt}));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),new THREE.MeshLambertMaterial({color:skin}));head.position.y=1.65;g.add(head);const legs=new THREE.Mesh(new THREE.BoxGeometry(.48,.55,.3),new THREE.MeshLambertMaterial({color:0x39485c}));legs.position.y=.38;g.add(legs);g.position.set(x,0,z);scene.add(g);return g}
+const npcs=[{mesh:person(-2,1,0xc99b42),name:'Nông dân'},{mesh:person(4,-2,0x3d8da8),name:'Thương nhân'},{mesh:person(-5,3,0x65798f),name:'Lính gác'}];
+const vampire=person(8,-7,0x51245f,0xc7a3c7);vampire.children[0].material.color.set(0x51245f);let vampireAlive=true;
+const player={hp:10,food:5,wood:0,stone:0,day:1,vy:0,onGround:true};let yaw=0,pitch=0;camera.position.set(0,1.7,6);const ray=new THREE.Raycaster();const center=new THREE.Vector2(0,0);let toastTimer;
+function say(t){const e=document.querySelector('#toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',1900)}
+function sync(){for(const [id,v] of [['hp',player.hp],['food',player.food],['wood',player.wood],['stone',player.stone],['day',player.day]])document.getElementById(id).textContent=v}
+const keys={};let moveTouch={};function pressed(k){return !!keys[k]||!!moveTouch[k]}
+function groundAt(x,z){return 0}
+function update(dt){const speed=4.2;let f=(pressed('forward')?1:0)-(pressed('back')?1:0),s=(pressed('right')?1:0)-(pressed('left')?1:0);const len=Math.hypot(f,s)||1;f/=len;s/=len;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;const nx=camera.position.x+dx,nz=camera.position.z+dz;if(Math.abs(nx)<14&&Math.abs(nz)<14){camera.position.x=nx;camera.position.z=nz}camera.position.y+=player.vy*dt;if(camera.position.y>1.7){player.vy-=18*dt;player.onGround=false}else{camera.position.y=1.7;player.vy=0;player.onGround=true}camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}
+function target(){ray.setFromCamera(center,camera);return ray.intersectObjects(solid,false).find(h=>h.distance<5)}
+function mine(){const hit=target();if(!hit){say('Nhìn vào khối ở gần để đào.');return}const b=hit.object,t=b.userData.type;if(t==='leaves'||t==='wood'){player.wood++;say('Nhận được gỗ.')}else if(t==='stone'||t==='brick'){player.stone++;say('Nhận được đá.')}else say('Đã phá khối đất.');removeBlock(b);sync()}
+function place(){if(player.stone<=0){say('Bạn cần đào đá trước.');return}const hit=target();if(!hit){say('Nhìn vào mặt khối để đặt.');return}const p=hit.point.clone().add(hit.face.normal.clone().multiplyScalar(.51));const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);if(y<0||y>6||camera.position.distanceTo(new THREE.Vector3(x,y,z))<1.3||blocks.has(key(x,y,z))){say('Không thể đặt ở vị trí này.');return}addBlock(x,y,z,'stone');player.stone--;sync()}
+function talk(){let n=npcs.find(n=>n.mesh.position.distanceTo(camera.position)<3);if(n){if(n.name==='Nông dân'){player.food++;say('Nông dân: Đây, tặng bạn một ổ bánh!')}else if(n.name==='Thương nhân'){if(player.wood>=2){player.wood-=2;player.food+=2;say('Đổi 2 gỗ lấy 2 bánh.')}else say('Thương nhân: Mang 2 gỗ đến đổi bánh nhé.')}else say('Lính gác: Hãy đề phòng ma cà rồng khi trời tối.')}else if(vampireAlive&&vampire.position.distanceTo(camera.position)<4)say('Ma cà rồng đang rình rập! Hãy tránh xa!');else say('Hãy đến gần NPC để nói chuyện.');sync()}
+function eat(){if(player.food<=0){say('Bạn đã hết bánh.');return}player.food--;player.hp=Math.min(10,player.hp+3);say('Bạn ăn bánh và hồi phục.');sync()}
+document.querySelectorAll('[data-m]').forEach(b=>{const k=b.dataset.m;b.addEventListener('pointerdown',e=>{e.preventDefault();moveTouch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>moveTouch[k]=false)});
+document.getElementById('look').addEventListener('pointerdown',e=>{e.preventDefault();const id=e.pointerId;let lx=e.clientX,ly=e.clientY;e.currentTarget.setPointerCapture(id);const move=ev=>{if(ev.pointerId!==id)return;const dx=ev.clientX-lx,dy=ev.clientY-ly;lx=ev.clientX;ly=ev.clientY;yaw-=dx*.006;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.005)};const end=ev=>{if(ev.pointerId===id){e.currentTarget.removeEventListener('pointermove',move);e.currentTarget.removeEventListener('pointerup',end)}};e.currentTarget.addEventListener('pointermove',move);e.currentTarget.addEventListener('pointerup',end)});
+document.getElementById('mine').onclick=mine;document.getElementById('place').onclick=place;document.getElementById('talk').onclick=talk;document.getElementById('eat').onclick=eat;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()] = true;if(e.code==='Space'&&player.onGround)player.vy=7});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let last=performance.now();function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+sync();say('Chào mừng đến thế giới VN VampireCraft 3D!');
+</script>
+</body></html>
