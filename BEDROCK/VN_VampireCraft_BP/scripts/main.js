@@ -1,4 +1,4 @@
-import { world, system } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
 
 const STATE_KEY = "vnvampirecraft:world_state";
 const TICKS_PER_DAY = 24000;
@@ -142,6 +142,76 @@ function buildCamp(player, faction) {
   for (let i = 0; i < roles.length; i++) spawnNpcAt(dimension,faction,roles[i],{x:center.x+(i-1)*2,y:center.y,z:center.z-1});
   player.sendMessage("§aĐã dựng tiền đồn " + (faction === "human" ? "Con Người" : "Ma Cà Rồng") + " và tạo 3 NPC. Kiểm tra khu vực phía trước.");
 }
+
+const interactionCooldown = new Map();
+function playerInventory(player) {
+  const component = player.getComponent("minecraft:inventory");
+  return component?.container || null;
+}
+function countItem(container, typeId) {
+  let total = 0;
+  for (let i = 0; i < container.size; i++) {
+    const item = container.getItem(i);
+    if (item?.typeId === typeId) total += item.amount;
+  }
+  return total;
+}
+function removeItems(container, typeId, amount) {
+  let remaining = amount;
+  for (let i = 0; i < container.size && remaining > 0; i++) {
+    const item = container.getItem(i);
+    if (!item || item.typeId !== typeId) continue;
+    const take = Math.min(item.amount, remaining);
+    if (take === item.amount) container.setItem(i, undefined);
+    else { item.amount -= take; container.setItem(i, item); }
+    remaining -= take;
+  }
+  return remaining === 0;
+}
+function giveItem(player, typeId, amount) {
+  const container = playerInventory(player);
+  if (!container) { player.sendMessage("§cKhông thể truy cập túi đồ."); return false; }
+  const leftover = container.addItem(new ItemStack(typeId, amount));
+  if (leftover) { player.sendMessage("§cTúi đồ đã đầy."); return false; }
+  return true;
+}
+function interactWithNpc(player, entity) {
+  if (!entity.hasTag("vnvc_npc")) return;
+  const key = player.id + ":" + entity.id;
+  const now = system.currentTick;
+  if (now - (interactionCooldown.get(key) ?? -1000) < 40) return;
+  interactionCooldown.set(key, now);
+  const inventory = playerInventory(player);
+  if (!inventory) { player.sendMessage("§cKhông thể đọc túi đồ của bạn."); return; }
+
+  if (entity.hasTag("vnvc_role_merchant")) {
+    if (countItem(inventory, "minecraft:emerald") < 5) {
+      player.sendMessage("§eThương nhân: Cần 5 ngọc lục bảo để đổi 1 bánh mì.");
+      return;
+    }
+    if (!removeItems(inventory, "minecraft:emerald", 5)) return;
+    if (!giveItem(player, "minecraft:bread", 1)) {
+      inventory.addItem(new ItemStack("minecraft:emerald", 5));
+      return;
+    }
+    player.sendMessage("§aGiao dịch thành công: -5 ngọc lục bảo, +1 bánh mì.");
+  } else if (entity.hasTag("vnvc_role_farmer")) {
+    if (giveItem(player, "minecraft:bread", 1)) player.sendMessage("§aNông dân tặng bạn 1 bánh mì.");
+  } else if (entity.hasTag("vnvc_role_guard")) {
+    player.sendMessage("§aLính canh: Khu định cư Con Người đang được bảo vệ.");
+  } else if (entity.hasTag("vnvc_role_scout")) {
+    player.sendMessage("§5Trinh sát: Khu vực lãnh địa đã được ghi nhận.");
+  } else if (entity.hasTag("vnvc_role_warrior")) {
+    player.sendMessage("§5Chiến binh: Thành trì Ma Cà Rồng đang được canh phòng.");
+  } else if (entity.hasTag("vnvc_role_noble")) {
+    const score = (player.getDynamicProperty("vnvc:diplomacy") ?? 0) + 1;
+    player.setDynamicProperty("vnvc:diplomacy", score);
+    player.sendMessage("§dQuý tộc: Cảm ơn vì đã chọn đối thoại. Điểm ngoại giao: " + score);
+  } else {
+    player.sendMessage("§7NPC: Xin chào!");
+  }
+}
+
 function showStatus(player) {
   const h=state.factions.human,v=state.factions.vampire,c=state.calendar;
   player.sendMessage(`§a[Con Người] Sức mạnh ${h.power} | Dân số ${h.population} | Lương thực ${h.food} | Tinh thần ${h.morale} | Lãnh thổ: ${h.territories.join(", ")}`);
@@ -208,6 +278,10 @@ system.runInterval(() => {
 world.afterEvents.worldInitialize.subscribe(() => {
   saveState();
   console.warn("[VN VampireCraft] World simulation v2 initialized.");
+});
+world.afterEvents.playerInteractWithEntity.subscribe(event => {
+  try { interactWithNpc(event.player, event.target); }
+  catch (error) { event.player.sendMessage("§cTương tác NPC gặp lỗi: " + error); console.warn("[VN VampireCraft] NPC interaction error: " + error); }
 });
 world.afterEvents.playerSpawn.subscribe(event => {
   if (!event.initialSpawn) return;
