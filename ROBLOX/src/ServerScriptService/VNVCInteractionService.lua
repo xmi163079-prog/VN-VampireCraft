@@ -2,6 +2,15 @@ local Players = game:GetService("Players")
 
 local InteractionService = {}
 local PRICE = 5
+local lastUse = setmetatable({}, { __mode = "k" })
+local function onCooldown(player, key)
+    local now = os.clock()
+    lastUse[player] = lastUse[player] or {}
+    local previous = lastUse[player][key] or 0
+    if now - previous < 2 then return true end
+    lastUse[player][key] = now
+    return false
+end
 
 local function message(player, text)
     player:SetAttribute("VNVCMessage", text)
@@ -48,6 +57,7 @@ local function attachNpcPrompt(npc)
     local faction = npc:GetAttribute("VNVCFaction")
     local action = role == "Merchant" and "Giao dịch" or "Trò chuyện"
     addPrompt(root, "VNVCInteractPrompt", action, npc.Name, function(player)
+        if onCooldown(player, npc:GetAttribute("VNVCNPCType") or npc.Name) then return end
         ensureStats(player)
         local stats = player:FindFirstChild("leaderstats")
         local coins, food = stats and stats:FindFirstChild("Coins"), stats and stats:FindFirstChild("Food")
@@ -81,6 +91,7 @@ function InteractionService.start(worldFolder, npcFolder)
     local plaza = worldFolder and worldFolder:FindFirstChild("NeutralPlaza")
     if plaza and not plaza:FindFirstChild("VNVCDiplomacyPrompt") then
         addPrompt(plaza, "VNVCDiplomacyPrompt", "Tham gia đối thoại", "Quảng trường trung lập", function(player)
+            if onCooldown(player, "NeutralPlaza") then return end
             ensureStats(player)
             local reputation = player:GetAttribute("VNVCDiplomacy") or 0
             player:SetAttribute("VNVCDiplomacy", reputation + 1)
