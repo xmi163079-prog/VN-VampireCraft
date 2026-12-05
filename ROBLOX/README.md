@@ -10,7 +10,7 @@ A separate Roblox experience. It does not replace or modify the Minecraft Bedroc
 - NPC nameplates show role names; server attributes record work status and simple counters (harvests, trade visits, patrols and scans).
 - Proximity interactions: talk to faction NPCs, receive a small food item from farmers, and exchange 5 in-game coins for 1 food at merchants.
 - Neutral plaza diplomacy prompt records a player diplomacy score; this is a peaceful interaction prototype, not a combat system.
-- Player interaction feedback is stored in server-set player attributes (`VNVCMessage`, `VNVCMessageUpdated`); coins and food appear in `leaderstats`.
+- Interaction messages appear in an on-screen HUD; coins and food appear in `leaderstats`.
 - Pathfinding movement has a timeout for failed MoveTo operations.
 - Persistent world-state DataStore adapter and shared calendar/faction simulation.
 - Abstract June War result; not yet a live battlefield.
