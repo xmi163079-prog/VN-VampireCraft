@@ -43,7 +43,7 @@ button{color:white;background:#26382bdc;border:2px solid #879b7c;border-radius:5
 const canvas=document.getElementById('view');
 if(!window.THREE){document.getElementById('hint').textContent='Không tải được thư viện 3D. Kiểm tra kết nối Internet rồi tải lại.';return}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b9d8);scene.fog=new THREE.Fog(0x87b9d8,18,42);
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.rotation.order='YXZ';
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.rotation.order='YXZ';scene.add(camera);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;
 scene.add(new THREE.HemisphereLight(0xd9edff,0x52613b,2));
 const sun=new THREE.DirectionalLight(0xfff1cf,2.1);sun.position.set(-8,16,7);sun.castShadow=true;scene.add(sun);
