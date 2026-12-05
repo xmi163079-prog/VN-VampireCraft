@@ -59,6 +59,17 @@ local function attachNpcPrompt(npc)
     addPrompt(root, "VNVCInteractPrompt", action, npc.Name, function(player)
         if onCooldown(player, npc:GetAttribute("VNVCNPCType") or npc.Name) then return end
         ensureStats(player)
+        if player:GetAttribute("VNVCFaction") == "Vampire" and faction == "Human" then
+            npc:SetAttribute("VNVCFaction", "Vampire")
+            npc:SetAttribute("VNVCNPCType", "VampireConverted")
+            for _, part in ipairs(npc:GetDescendants()) do
+                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                    part.Color = Color3.fromRGB(116, 54, 83)
+                end
+            end
+            message(player, "NPC Con Người đã bị VIRUS ma cà rồng chuyển hóa và đổi phe.")
+            return
+        end
         local stats = player:FindFirstChild("leaderstats")
         local coins, food = stats and stats:FindFirstChild("Coins"), stats and stats:FindFirstChild("Food")
         if role == "Merchant" then
