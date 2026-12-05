@@ -83,7 +83,6 @@ function house(x,z){
 }
 house(5,0);house(-10,2);
 function caveEntrance(x,z){
- for(let dx=-2;dx<=2;dx++)addBlock(x+dx,1,z+3,'stone');
  for(let y=1;y<=3;y++){addBlock(x-2,y,z,'stone');addBlock(x+2,y,z,'stone');}
  for(let dx=-2;dx<=2;dx++)addBlock(x+dx,4,z,'stone');
  for(let dz=0;dz<=8;dz++){
