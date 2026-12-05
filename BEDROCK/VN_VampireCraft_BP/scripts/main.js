@@ -275,6 +275,44 @@ system.runInterval(() => {
   }
   if (dirty && system.currentTick % SAVE_INTERVAL === 0) saveState();
 },1);
+
+// VIRUS ma cà rồng: ba lần bị thực thể ma cà rồng đánh sẽ hoàn tất chuyển hóa.
+const infectionHits = new Map();
+const npcInfectionHits = new Map();
+world.afterEvents.entityHurt.subscribe((event) => {
+  const target = event.hurtEntity;
+  const attacker = event.damageSource?.damagingEntity;
+  if (!target || !attacker || !attacker.hasTag?.("vnvc_vampire")) return;
+  const isPlayer = target.typeId === "minecraft:player";
+  const isHumanNpc = target.hasTag?.("vnvc_human") && target.hasTag?.("vnvc_npc");
+  if (!isPlayer && !isHumanNpc) return;
+  const counters = isPlayer ? infectionHits : npcInfectionHits;
+  const id = target.id;
+  const hits = (counters.get(id) ?? 0) + 1;
+  counters.set(id, hits);
+  if (hits < 3) {
+    if (isPlayer) target.sendMessage(`§5[VIRUS ma cà rồng] Mức phơi nhiễm: ${hits}/3.`);
+    return;
+  }
+  counters.delete(id);
+  if (isPlayer) {
+    target.setDynamicProperty("vnvc:faction", "vampire");
+    target.setDynamicProperty("vnvc:infection", 100);
+    target.nameTag = "§5" + target.name;
+    target.sendMessage("§5[VIRUS ma cà rồng] Chuyển hóa hoàn tất. Bạn đã gia nhập phe Ma Cà Rồng.");
+    target.sendMessage("§7Dùng !vnvc status để xem tình hình hai phe.");
+  } else {
+    try {
+      const loc = target.location;
+      const dim = target.dimension;
+      spawnNpcAt(dim, "vampire", "scout", loc);
+      target.remove();
+      announce("§5[VIRUS ma cà rồng] Một NPC Con Người đã chuyển hóa thành Ma Cà Rồng.");
+    } catch (error) {
+      console.warn("[VN VampireCraft] NPC conversion failed: " + error);
+    }
+  }
+});
 world.afterEvents.worldInitialize.subscribe(() => {
   saveState();
   console.warn("[VN VampireCraft] World simulation v2 initialized.");
