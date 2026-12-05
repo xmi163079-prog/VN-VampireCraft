@@ -11,13 +11,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class VNVampireCraft implements ModInitializer {
     public static final String MOD_ID = "vn_vampirecraft";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static final Map<UUID, Integer> INFECTION_TICKS = new HashMap<>();
+    private static final Set<UUID> TRANSFORMED_PLAYERS = new HashSet<>();
     private static int tickCounter = 0;
 
     @Override
@@ -27,7 +30,7 @@ public final class VNVampireCraft implements ModInitializer {
             if (++tickCounter < 20) return;
             tickCounter = 0;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (player.getTags().contains("vnvc_vampire")) continue;
+                if (TRANSFORMED_PLAYERS.contains(player.getUUID())) continue;
                 boolean exposed = player.level().getEntitiesOfClass(
                     VNVCNpcEntity.class, player.getBoundingBox().inflate(4.0)
                 ).stream().anyMatch(npc ->
@@ -40,6 +43,7 @@ public final class VNVampireCraft implements ModInitializer {
                     : Math.max(0, INFECTION_TICKS.getOrDefault(player.getUUID(), 0) - 1);
                 INFECTION_TICKS.put(player.getUUID(), progress);
                 if (progress >= 30) {
+                    TRANSFORMED_PLAYERS.add(player.getUUID());
                     player.addTag("vnvc_vampire");
                     player.addTag("vnvc_transformed");
                     INFECTION_TICKS.remove(player.getUUID());
