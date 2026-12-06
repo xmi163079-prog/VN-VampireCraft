@@ -98,7 +98,7 @@ function caveEntrance(x,z){
 }
 caveEntrance(-12,-11);
 
-const player={x:0,y:1.65,z:0,yaw:0,pitch:0,hp:5,food:3,wood:0,stone:0,planks:0,blocks:0,vy:0,onGround:true,faction:'human',infection:0};
+const player={x:0,y:1.65,z:5,yaw:0,pitch:0,hp:5,food:3,wood:0,stone:0,planks:0,blocks:0,vy:0,onGround:true,faction:'human',infection:0};
 const npcData=[{x:4,z:2,type:'farmer',name:'Nông dân'},{x:-5,z:3,type:'merchant',name:'Thương nhân'},{x:3,z:-6,type:'guard',name:'Lính gác'},{x:11,z:4,type:'vampire',name:'Trinh sát ma cà rồng'}];
 function person(x,z,kind){const g=new THREE.Group();const colors={farmer:0xd5a84c,merchant:0x3d9da8,guard:0x9aa9b5,vampire:0x54245f};const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.9,.4),new THREE.MeshLambertMaterial({color:colors[kind]}));body.position.y=.9;g.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.48),new THREE.MeshLambertMaterial({color:kind==='vampire'?0xb8a1bd:0xe0bd9a}));head.position.y=1.58;g.add(head);if(kind==='vampire'){const eyes=new THREE.Mesh(new THREE.BoxGeometry(.25,.06,.04),new THREE.MeshBasicMaterial({color:0xff2222}));eyes.position.set(0,1.62,-.25);g.add(eyes)}g.position.set(x,0,z);scene.add(g);return g}
 const npcs=npcData.map(n=>({...n,obj:person(n.x,n.z,n.type)}));
@@ -121,7 +121,8 @@ function loadWorld(){
   if(data.player.faction==='human'||data.player.faction==='vampire')player.faction=data.player.faction;
   if(Number.isFinite(data.day))day=data.day;if(Number.isFinite(data.worldClock))worldClock=data.worldClock;
   if(player.faction==='vampire')document.querySelector('#hud .panel').textContent='🦇 Phe Ma Cà Rồng · VN VampireCraft 3D';
-  say('Đã tải thế giới đã lưu.');
+  if(!canOccupy(player.x,player.z)){player.x=0;player.y=1.65;player.z=5;player.vy=0;player.onGround=true;say('Vị trí lưu bị kẹt trong khối; đã chuyển bạn đến điểm xuất hiện an toàn.');}
+  else say('Đã tải thế giới đã lưu.');
  }catch(e){say('Dữ liệu lưu bị lỗi; thế giới mới được giữ nguyên.');}
 }
 
