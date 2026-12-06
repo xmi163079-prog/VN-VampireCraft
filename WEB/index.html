@@ -14,9 +14,9 @@
 #cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 #minebar{position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);width:110px;height:7px;border:1px solid #fff;background:#17251f;display:none;z-index:3;pointer-events:none;border-radius:4px;overflow:hidden}#minefill{height:100%;width:0;background:#d7d7a0}
 #controls{position:fixed;bottom:12px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;gap:8px}
-#pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:3px;touch-action:none}
+#pad{width:132px;height:132px;position:relative;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:50%;background:radial-gradient(circle,#727b70a8 0 44%,#202820a8 46% 68%,#0d130f99 70%);border:3px solid #c4cbb8a8;box-shadow:inset 0 0 0 3px #20282088,0 3px 8px #0008}
 button{color:white;background:#26382bdc;border:2px solid #879b7c;border-radius:5px;min-width:48px;min-height:48px;font-weight:700;touch-action:none;text-shadow:1px 1px #000;-webkit-tap-highlight-color:transparent}button.pressed{filter:brightness(1.5);transform:scale(.94);border-color:#fff}
-#pad button:nth-child(1){grid-column:2;grid-row:1}#pad button:nth-child(2){grid-column:1;grid-row:2}#pad button:nth-child(3){grid-column:2;grid-row:3}#pad button:nth-child(4){grid-column:3;grid-row:2}
+#stick-knob{width:58px;height:58px;min-width:58px;min-height:58px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#aeb9a5,#53634f 62%,#263326);border:3px solid #d8e0d0;box-shadow:0 3px 7px #0009,inset 0 0 0 2px #71806b;pointer-events:none}
 #acts{display:grid;grid-template-columns:repeat(2,minmax(66px,1fr));gap:5px;max-width:190px}
 #acts button{min-height:48px;font-size:11px;padding:3px;border:3px solid #151515;border-radius:2px;background:linear-gradient(#555,#303030);box-shadow:inset 0 0 0 2px #777;text-shadow:2px 2px #111}
 #hotbar{position:fixed;bottom:205px;left:50%;transform:translateX(-50%);display:flex;gap:3px;z-index:3;background:#242424eF;padding:5px;border:3px solid #111;border-radius:2px;box-shadow:inset 0 0 0 2px #777}
@@ -35,8 +35,8 @@ button{color:white;background:#26382bdc;border:2px solid #879b7c;border-radius:5
 <body>
 <canvas id="view"></canvas><div id="look"></div>
 <div id="hud"><div class="panel">🦇 VN VampireCraft 3D <span id="day">Ngày 1</span></div><div class="panel">❤️ <span id="hp">5</span>　🍞 <span id="food">3</span>　🪵 <span id="wood">0</span>　🦇 <span id="infection">0</span>%</div></div>
-<div id="hint" class="panel">WASD/nút trái: di chuyển · Kéo vùng phải: xoay camera · Chạm khối rồi phá/đặt</div><div id="cross">+</div><div id="minebar"><div id="minefill"></div></div><div id="toast" class="panel"></div>
-<div id="hotbar"><button data-block="grass">Cỏ</button><button data-block="dirt">Đất</button><button data-block="stone" class="active">Đá</button><button data-block="wood">Gỗ</button><button data-block="planks">Ván</button></div><div id="inventory" class="panel"><h3>🎒 Túi đồ</h3><p id="invItems"></p><button id="makePlanks">2 gỗ → 4 ván</button><button id="makeStone">3 đá → 1 gạch đá</button><button id="closeBag">Đóng</button></div><div id="controls"><div id="pad"><button data-m="f" aria-label="Đi tới">▲</button><button data-m="l" aria-label="Sang trái">◀</button><button data-m="b" aria-label="Đi lùi">▼</button><button data-m="r" aria-label="Sang phải">▶</button></div><div id="acts"><button data-m="jump" aria-label="Nhảy">⬆ Nhảy</button><button id="break">⛏ Phá khối</button><button id="place">🧱 Đặt khối</button><button id="talk">💬 Nói chuyện</button><button id="eat">🍞 Ăn bánh</button><button id="bag">🎒 Túi đồ</button><button id="craft">🛠 Chế tạo</button><button id="save">💾 Lưu thế giới</button></div></div>
+<div id="hint" class="panel">Cần gạt trái: di chuyển · Vuốt bên phải: xoay camera · Nhảy, phá và đặt khối bằng nút bên phải</div><div id="cross">+</div><div id="minebar"><div id="minefill"></div></div><div id="toast" class="panel"></div>
+<div id="hotbar"><button data-block="grass">Cỏ</button><button data-block="dirt">Đất</button><button data-block="stone" class="active">Đá</button><button data-block="wood">Gỗ</button><button data-block="planks">Ván</button></div><div id="inventory" class="panel"><h3>🎒 Túi đồ</h3><p id="invItems"></p><button id="makePlanks">2 gỗ → 4 ván</button><button id="makeStone">3 đá → 1 gạch đá</button><button id="closeBag">Đóng</button></div><div id="controls"><div id="pad" aria-label="Cần điều khiển di chuyển"><div id="stick-knob"></div></div><div id="acts"><button data-m="jump" aria-label="Nhảy">⬆ Nhảy</button><button id="break">⛏ Phá khối</button><button id="place">🧱 Đặt khối</button><button id="talk">💬 Nói chuyện</button><button id="eat">🍞 Ăn bánh</button><button id="bag">🎒 Túi đồ</button><button id="craft">🛠 Chế tạo</button><button id="save">💾 Lưu thế giới</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 (()=> {
@@ -156,28 +156,26 @@ look.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.client
 look.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.006;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-dy*.005));updateCamera()});
 look.addEventListener('pointerup',()=>drag=false);look.addEventListener('pointercancel',()=>drag=false);
 function jump(){if(player.onGround){player.vy=.19;player.onGround=false}}
-const touchMoves={f:false,b:false,l:false,r:false};
-document.querySelectorAll('[data-m]').forEach(b=>{
- const m=b.dataset.m;
- b.addEventListener('contextmenu',e=>e.preventDefault());
- b.addEventListener('pointerdown',e=>{
-  e.preventDefault();b.classList.add('pressed');
-  if(m==='jump'){jump();return}
-  touchMoves[m]=true;
-  try{b.setPointerCapture(e.pointerId)}catch(_){}
- });
- const release=e=>{
-  if(e)e.preventDefault();
-  b.classList.remove('pressed');
-  if(m!=='jump')touchMoves[m]=false;
- };
- b.addEventListener('pointerup',release);
- b.addEventListener('pointercancel',release);
- b.addEventListener('lostpointercapture',release);
-});
+const touchStick={x:0,y:0,active:false};
+const stickBase=document.getElementById('pad'),stickKnob=document.getElementById('stick-knob');
+function resetStick(){touchStick.x=0;touchStick.y=0;touchStick.active=false;stickKnob.style.left='50%';stickKnob.style.top='50%'}
+function updateStick(e){
+ const r=stickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const max=42,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+ const x=dx*scale,y=dy*scale;
+ touchStick.x=x/max;touchStick.y=y/max;
+ if(Math.hypot(touchStick.x,touchStick.y)<.13){touchStick.x=0;touchStick.y=0}
+ stickKnob.style.left=(r.width/2+x)+'px';stickKnob.style.top=(r.height/2+y)+'px';
+}
+stickBase.addEventListener('pointerdown',e=>{e.preventDefault();touchStick.active=true;try{stickBase.setPointerCapture(e.pointerId)}catch(_){}updateStick(e)});
+stickBase.addEventListener('pointermove',e=>{if(!touchStick.active)return;e.preventDefault();updateStick(e)});
+function endStick(e){if(e)e.preventDefault();resetStick()}
+stickBase.addEventListener('pointerup',endStick);stickBase.addEventListener('pointercancel',endStick);stickBase.addEventListener('lostpointercapture',endStick);
+document.querySelector('[data-m="jump"]').addEventListener('pointerdown',e=>{e.preventDefault();e.currentTarget.classList.add('pressed');jump()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>document.querySelector('[data-m="jump"]').addEventListener(ev,e=>e.currentTarget.classList.remove('pressed')));
 let last=performance.now(),worldClock=0,saveElapsed=0,targetRefresh=0;
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/16.67,2);last=now;
-saveElapsed+=dt;if(saveElapsed>=1800){saveWorld(true);saveElapsed=0}const speed=.055*dt;if(keys.w||keys.arrowup||touchMoves.f)move(speed,0);if(keys.s||keys.arrowdown||touchMoves.b)move(-speed,0);if(keys.a||keys.arrowleft||touchMoves.l)move(0,-speed);if(keys.d||keys.arrowright||touchMoves.r)move(0,speed);
+saveElapsed+=dt;if(saveElapsed>=1800){saveWorld(true);saveElapsed=0}const speed=.055*dt;let moveF=0,moveS=0;if(keys.w||keys.arrowup)moveF+=1;if(keys.s||keys.arrowdown)moveF-=1;if(keys.a||keys.arrowleft)moveS-=1;if(keys.d||keys.arrowright)moveS+=1;moveF-=touchStick.y;moveS+=touchStick.x;const moveLen=Math.hypot(moveF,moveS);if(moveLen>1){moveF/=moveLen;moveS/=moveLen}if(moveLen>.08)move(speed*moveF,speed*moveS);
 player.vy-=.012*dt;const nextY=player.y+player.vy*dt;if(player.vy>0&& !canOccupy(player.x,player.z,nextY)){player.vy=0}else player.y=nextY;if(player.y<=1.65){player.y=1.65;player.vy=0;player.onGround=true}else if(player.vy!==0)player.onGround=false
 const previousClock=worldClock;worldClock=(worldClock+dt*.000025)%1;if(worldClock<previousClock){day++;sync();say('Một ngày mới bắt đầu!')}const sunHeight=Math.sin(worldClock*Math.PI*2);
 sun.position.set(Math.cos(worldClock*Math.PI*2)*12,Math.max(1,sunHeight*17),8);
