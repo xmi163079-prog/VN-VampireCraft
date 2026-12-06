@@ -14,11 +14,11 @@
 #cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 #minebar{position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);width:110px;height:7px;border:1px solid #fff;background:#17251f;display:none;z-index:3;pointer-events:none;border-radius:4px;overflow:hidden}#minefill{height:100%;width:0;background:#d7d7a0}
 #controls{position:fixed;bottom:12px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;gap:8px}
-#pad{display:grid;grid-template-columns:43px 43px 43px;grid-template-rows:43px 43px 43px;gap:3px}
-button{color:white;background:#26382bdc;border:2px solid #879b7c;border-radius:5px;min-width:43px;min-height:43px;font-weight:700;touch-action:none;text-shadow:1px 1px #000}
-#pad button:nth-child(1){grid-column:2}#pad button:nth-child(2){grid-column:1;grid-row:2}#pad button:nth-child(3){grid-column:2;grid-row:2}#pad button:nth-child(4){grid-column:3;grid-row:2}#pad button:nth-child(5){grid-column:2;grid-row:3}
-#acts{display:grid;grid-template-columns:repeat(2,minmax(60px,1fr));gap:5px}
-#acts button{font-size:11px;padding:3px;border:3px solid #151515;border-radius:2px;background:linear-gradient(#555,#303030);box-shadow:inset 0 0 0 2px #777;text-shadow:2px 2px #111}
+#pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:3px;touch-action:none}
+button{color:white;background:#26382bdc;border:2px solid #879b7c;border-radius:5px;min-width:48px;min-height:48px;font-weight:700;touch-action:none;text-shadow:1px 1px #000;-webkit-tap-highlight-color:transparent}button.pressed{filter:brightness(1.5);transform:scale(.94);border-color:#fff}
+#pad button:nth-child(1){grid-column:2;grid-row:1}#pad button:nth-child(2){grid-column:1;grid-row:2}#pad button:nth-child(3){grid-column:2;grid-row:3}#pad button:nth-child(4){grid-column:3;grid-row:2}
+#acts{display:grid;grid-template-columns:repeat(2,minmax(66px,1fr));gap:5px;max-width:190px}
+#acts button{min-height:48px;font-size:11px;padding:3px;border:3px solid #151515;border-radius:2px;background:linear-gradient(#555,#303030);box-shadow:inset 0 0 0 2px #777;text-shadow:2px 2px #111}
 #hotbar{position:fixed;bottom:205px;left:50%;transform:translateX(-50%);display:flex;gap:3px;z-index:3;background:#242424eF;padding:5px;border:3px solid #111;border-radius:2px;box-shadow:inset 0 0 0 2px #777}
 #hotbar button{position:relative;min-width:43px;min-height:43px;padding:2px;font-size:9px;border:2px solid #555;border-radius:2px;background:linear-gradient(#555,#303030);box-shadow:inset 0 0 0 1px #888}#hotbar button:before{content:'';display:block;width:17px;height:17px;margin:0 auto 2px;border:1px solid #222;image-rendering:pixelated;background:#777}#hotbar button[data-block='grass']:before{background:linear-gradient(#6aa844 35%,#79583b 36%)}#hotbar button[data-block='dirt']:before{background:#795238}#hotbar button[data-block='stone']:before{background:#858b8c}#hotbar button[data-block='wood']:before{background:repeating-linear-gradient(90deg,#86552e 0 4px,#a97843 4px 7px)}#hotbar button[data-block='planks']:before{background:repeating-linear-gradient(0deg,#b17b43 0 4px,#e1b66f 4px 6px)}
 #hotbar button.active{border:3px solid #fff;background:#777;transform:translateY(-4px);box-shadow:0 0 0 1px #111}
@@ -36,7 +36,7 @@ button{color:white;background:#26382bdc;border:2px solid #879b7c;border-radius:5
 <canvas id="view"></canvas><div id="look"></div>
 <div id="hud"><div class="panel">🦇 VN VampireCraft 3D <span id="day">Ngày 1</span></div><div class="panel">❤️ <span id="hp">5</span>　🍞 <span id="food">3</span>　🪵 <span id="wood">0</span>　🦇 <span id="infection">0</span>%</div></div>
 <div id="hint" class="panel">WASD/nút trái: di chuyển · Kéo vùng phải: xoay camera · Chạm khối rồi phá/đặt</div><div id="cross">+</div><div id="minebar"><div id="minefill"></div></div><div id="toast" class="panel"></div>
-<div id="hotbar"><button data-block="grass">Cỏ</button><button data-block="dirt">Đất</button><button data-block="stone" class="active">Đá</button><button data-block="wood">Gỗ</button><button data-block="planks">Ván</button></div><div id="inventory" class="panel"><h3>🎒 Túi đồ</h3><p id="invItems"></p><button id="makePlanks">2 gỗ → 4 ván</button><button id="makeStone">3 đá → 1 gạch đá</button><button id="closeBag">Đóng</button></div><div id="controls"><div id="pad"><button data-m="f">▲</button><button data-m="l">◀</button><button data-m="b">▼</button><button data-m="r">▶</button><button data-m="jump">⬆</button></div><div id="acts"><button id="break">⛏ Phá khối</button><button id="place">🧱 Đặt khối</button><button id="talk">💬 Nói chuyện</button><button id="eat">🍞 Ăn bánh</button><button id="bag">🎒 Túi đồ</button><button id="craft">🛠 Chế tạo</button><button id="save">💾 Lưu thế giới</button></div></div>
+<div id="hotbar"><button data-block="grass">Cỏ</button><button data-block="dirt">Đất</button><button data-block="stone" class="active">Đá</button><button data-block="wood">Gỗ</button><button data-block="planks">Ván</button></div><div id="inventory" class="panel"><h3>🎒 Túi đồ</h3><p id="invItems"></p><button id="makePlanks">2 gỗ → 4 ván</button><button id="makeStone">3 đá → 1 gạch đá</button><button id="closeBag">Đóng</button></div><div id="controls"><div id="pad"><button data-m="f" aria-label="Đi tới">▲</button><button data-m="l" aria-label="Sang trái">◀</button><button data-m="b" aria-label="Đi lùi">▼</button><button data-m="r" aria-label="Sang phải">▶</button></div><div id="acts"><button data-m="jump" aria-label="Nhảy">⬆ Nhảy</button><button id="break">⛏ Phá khối</button><button id="place">🧱 Đặt khối</button><button id="talk">💬 Nói chuyện</button><button id="eat">🍞 Ăn bánh</button><button id="bag">🎒 Túi đồ</button><button id="craft">🛠 Chế tạo</button><button id="save">💾 Lưu thế giới</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 (()=> {
@@ -156,7 +156,25 @@ look.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.client
 look.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.006;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-dy*.005));updateCamera()});
 look.addEventListener('pointerup',()=>drag=false);look.addEventListener('pointercancel',()=>drag=false);
 function jump(){if(player.onGround){player.vy=.19;player.onGround=false}}
-const touchMoves={f:false,b:false,l:false,r:false};document.querySelectorAll('[data-m]').forEach(b=>{const m=b.dataset.m;const start=e=>{e.preventDefault();if(m==='jump')jump();else touchMoves[m]=true};const end=e=>{if(e)e.preventDefault();if(m!=='jump')touchMoves[m]=false};b.addEventListener('pointerdown',start);b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('touchstart',start,{passive:false});b.addEventListener('touchend',end,{passive:false});b.addEventListener('touchcancel',end,{passive:false});});
+const touchMoves={f:false,b:false,l:false,r:false};
+document.querySelectorAll('[data-m]').forEach(b=>{
+ const m=b.dataset.m;
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('pointerdown',e=>{
+  e.preventDefault();b.classList.add('pressed');
+  if(m==='jump'){jump();return}
+  touchMoves[m]=true;
+  try{b.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ const release=e=>{
+  if(e)e.preventDefault();
+  b.classList.remove('pressed');
+  if(m!=='jump')touchMoves[m]=false;
+ };
+ b.addEventListener('pointerup',release);
+ b.addEventListener('pointercancel',release);
+ b.addEventListener('lostpointercapture',release);
+});
 let last=performance.now(),worldClock=0,saveElapsed=0,targetRefresh=0;
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/16.67,2);last=now;
 saveElapsed+=dt;if(saveElapsed>=1800){saveWorld(true);saveElapsed=0}const speed=.055*dt;if(keys.w||keys.arrowup||touchMoves.f)move(speed,0);if(keys.s||keys.arrowdown||touchMoves.b)move(-speed,0);if(keys.a||keys.arrowleft||touchMoves.l)move(0,-speed);if(keys.d||keys.arrowright||touchMoves.r)move(0,speed);
