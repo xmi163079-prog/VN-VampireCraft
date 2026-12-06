@@ -156,21 +156,29 @@ look.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.client
 look.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.006;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-dy*.005));updateCamera()});
 look.addEventListener('pointerup',()=>drag=false);look.addEventListener('pointercancel',()=>drag=false);
 function jump(){if(player.onGround){player.vy=.19;player.onGround=false}}
-const touchStick={x:0,y:0,active:false};
+const touchStick={x:0,y:0,active:false,pointerId:null};
 const stickBase=document.getElementById('pad'),stickKnob=document.getElementById('stick-knob');
-function resetStick(){touchStick.x=0;touchStick.y=0;touchStick.active=false;stickKnob.style.left='50%';stickKnob.style.top='50%'}
+function resetStick(){touchStick.x=0;touchStick.y=0;touchStick.active=false;touchStick.pointerId=null;stickKnob.style.left='50%';stickKnob.style.top='50%'}
 function updateStick(e){
  const r=stickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- const max=42,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+ const max=44,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
  const x=dx*scale,y=dy*scale;
  touchStick.x=x/max;touchStick.y=y/max;
- if(Math.hypot(touchStick.x,touchStick.y)<.13){touchStick.x=0;touchStick.y=0}
+ if(Math.hypot(touchStick.x,touchStick.y)<.10){touchStick.x=0;touchStick.y=0}
  stickKnob.style.left=(r.width/2+x)+'px';stickKnob.style.top=(r.height/2+y)+'px';
 }
-stickBase.addEventListener('pointerdown',e=>{e.preventDefault();touchStick.active=true;try{stickBase.setPointerCapture(e.pointerId)}catch(_){}updateStick(e)});
-stickBase.addEventListener('pointermove',e=>{if(!touchStick.active)return;e.preventDefault();updateStick(e)});
-function endStick(e){if(e)e.preventDefault();resetStick()}
-stickBase.addEventListener('pointerup',endStick);stickBase.addEventListener('pointercancel',endStick);stickBase.addEventListener('lostpointercapture',endStick);
+stickBase.addEventListener('pointerdown',e=>{
+ e.preventDefault();e.stopPropagation();
+ touchStick.active=true;touchStick.pointerId=e.pointerId;
+ updateStick(e);
+});
+window.addEventListener('pointermove',e=>{
+ if(!touchStick.active||e.pointerId!==touchStick.pointerId)return;
+ e.preventDefault();updateStick(e);
+},{passive:false});
+window.addEventListener('pointerup',e=>{if(touchStick.active&&e.pointerId===touchStick.pointerId)resetStick()});
+window.addEventListener('pointercancel',e=>{if(touchStick.active&&e.pointerId===touchStick.pointerId)resetStick()});
+window.addEventListener('blur',resetStick);
 document.querySelector('[data-m="jump"]').addEventListener('pointerdown',e=>{e.preventDefault();e.currentTarget.classList.add('pressed');jump()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>document.querySelector('[data-m="jump"]').addEventListener(ev,e=>e.currentTarget.classList.remove('pressed')));
 let last=performance.now(),worldClock=0,saveElapsed=0,targetRefresh=0;
